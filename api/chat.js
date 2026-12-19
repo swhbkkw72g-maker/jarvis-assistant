@@ -1,4 +1,4 @@
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-3.5-flash-lite";
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const SYSTEM_INSTRUCTION = [
   "You are JARVIS, the user's personal AI assistant.",
@@ -87,6 +87,7 @@ module.exports = async function handler(req, res) {
             model: MODEL,
             system_instruction: SYSTEM_INSTRUCTION,
             input: transcript,
+            generation_config: { thinking_level: "low" },
             store: false
           }),
           signal: AbortSignal.timeout(60000)
