@@ -76,24 +76,38 @@ module.exports = async function handler(req, res) {
   if (transcript.length > 12000) return reply(res, 413, { error: "This conversation is too long. Start a new chat and try again." });
 
   try {
-    const upstream = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        model: MODEL,
-        system_instruction: SYSTEM_INSTRUCTION,
-        input: transcript,
-        store: false
-      }),
-      signal: AbortSignal.timeout(45000)
-    });
-    const data = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
+    let upstream;
+    let data = {};
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        upstream = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({
+            model: MODEL,
+            system_instruction: SYSTEM_INSTRUCTION,
+            input: transcript,
+            store: false
+          }),
+          signal: AbortSignal.timeout(60000)
+        });
+        data = await upstream.json().catch(() => ({}));
+      } catch (error) {
+        if (attempt === 0 && error && error.name === "TimeoutError") {
+          await new Promise(resolve => setTimeout(resolve, 900));
+          continue;
+        }
+        throw error;
+      }
+      if (upstream.ok || (upstream.status !== 503 && upstream.status !== 502)) break;
+      if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 1200));
+    }
+    if (!upstream || !upstream.ok) {
       const providerCode = data && data.error && data.error.code;
-      if (upstream.status === 429) return reply(res, 429, { error: "Gemini's usage limit has been reached for now. Please try again later." });
-      if (upstream.status === 401 || upstream.status === 403) return reply(res, 502, { error: "Gemini rejected the server credential. Check the GEMINI_API_KEY secret in Vercel." });
-      console.error("Gemini API request failed", { status: upstream.status, providerCode });
-      return reply(res, 502, { error: "JARVIS could not get a response from Gemini. Please try again shortly." });
+      if (upstream && upstream.status === 429) return reply(res, 429, { error: "Gemini's usage limit has been reached for now. Please try again later." });
+      if (upstream && (upstream.status === 401 || upstream.status === 403)) return reply(res, 502, { error: "Gemini rejected the server credential. Check the GEMINI_API_KEY secret in Vercel." });
+      console.error("Gemini API request failed after retry", { status: upstream ? upstream.status : 0, providerCode });
+      return reply(res, 503, { error: "Gemini is temporarily busy. JARVIS tried again automatically; please send your message once more in a moment." });
     }
     const text = getText(data);
     if (!text) return reply(res, 502, { error: "Gemini returned an empty response. Please try again." });
