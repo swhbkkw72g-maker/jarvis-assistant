@@ -6,7 +6,7 @@ This branch prepares the existing JARVIS interface for a Capacitor iOS applicati
 
 - The root `index.html` remains the Vercel web app.
 - `api/chat.js` remains the server-side Gemini endpoint. The Gemini key must stay in Vercel environment variables and must never be placed in the app bundle.
-- `npm run build` copies the web interface and its static assets into `www/`.
+- `npm run build:native` copies the web interface and its static assets into `www/`.
 - The native build receives only the public backend URL through `JARVIS_API_BASE`; this is not a secret.
 - Chat history, reminders, and store records currently remain local to each device/browser. Cloud sync is not implemented.
 
