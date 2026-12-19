@@ -12,7 +12,7 @@ This branch prepares the existing JARVIS interface for a Capacitor iOS applicati
 
 ## Build prerequisites
 
-- Node.js and npm.
+- Node.js 24 or later and npm.
 - Xcode on a Mac for compiling, signing, and installing the iOS app. An iPhone or Safari alone cannot compile an iOS binary.
 - A publicly reachable HTTPS JARVIS backend that permits the native app origin.
 
