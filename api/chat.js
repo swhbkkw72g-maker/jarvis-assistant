@@ -1,5 +1,8 @@
 const MODEL = "gemini-3.5-flash-lite";
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const REQUEST_TIMEOUT_MS = 45000;
+const MAX_ATTEMPTS = 3;
+
 const SYSTEM_INSTRUCTION = [
   "You are JARVIS, the user's personal AI assistant.",
   "Be warm, calm, capable, concise, and naturally conversational.",
@@ -12,13 +15,16 @@ const SYSTEM_INSTRUCTION = [
 ].join(" ");
 
 const buckets = new Map();
-function reply(res, status, payload) {
+
+function reply(res, status, payload, extraHeaders = {}) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
+  for (const [name, value] of Object.entries(extraHeaders)) res.setHeader(name, value);
   res.end(JSON.stringify(payload));
 }
+
 function getText(data) {
   if (!data || !Array.isArray(data.steps)) return "";
   return data.steps
@@ -29,14 +35,31 @@ function getText(data) {
     .join("\n")
     .trim();
 }
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function sendEvent(res, payload) {
+  res.write("data: " + JSON.stringify(payload) + "\n\n");
+}
+
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    return reply(res, 200, { ok: true, service: "jarvis-chat", configured: Boolean(process.env.GEMINI_API_KEY) });
+    return reply(res, 200, {
+      ok: true,
+      service: "jarvis-chat",
+      provider: "gemini",
+      model: MODEL,
+      configured: Boolean(process.env.GEMINI_API_KEY)
+    });
   }
+
   if (req.method !== "POST") {
     res.setHeader("Allow", "GET, POST");
     return reply(res, 405, { error: "Method not allowed." });
   }
+
   const origin = req.headers.origin;
   const host = req.headers.host;
   if (origin && host) {
@@ -46,11 +69,12 @@ module.exports = async function handler(req, res) {
       return reply(res, 403, { error: "Request origin not allowed." });
     }
   }
+
   const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
   const now = Date.now();
   const bucket = buckets.get(ip);
   if (bucket && now - bucket.started < 60000 && bucket.count >= 15) {
-    return reply(res, 429, { error: "JARVIS is receiving too many messages. Please wait a minute and try again." });
+    return reply(res, 429, { error: "JARVIS is receiving too many messages. Please wait a minute and try again." }, { "Retry-After": "60" });
   }
   if (!bucket || now - bucket.started >= 60000) buckets.set(ip, { started: now, count: 1 });
   else bucket.count += 1;
@@ -63,84 +87,125 @@ module.exports = async function handler(req, res) {
   if (!Array.isArray(messages) || messages.length === 0 || messages.length > 12) {
     return reply(res, 400, { error: "Send between 1 and 12 conversation messages." });
   }
+
   const safeMessages = [];
   for (const item of messages) {
     if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string") {
       return reply(res, 400, { error: "The conversation format is invalid." });
     }
     const content = item.content.trim();
-    if (!content || content.length > 3000) return reply(res, 400, { error: "Each message must be between 1 and 3,000 characters." });
+    if (!content || content.length > 3000) {
+      return reply(res, 400, { error: "Each message must be between 1 and 3,000 characters." });
+    }
     safeMessages.push((item.role === "user" ? "User" : "JARVIS") + ": " + content);
   }
-  const transcript = safeMessages.join("\n\n");
-  if (transcript.length > 12000) return reply(res, 413, { error: "This conversation is too long. Start a new chat and try again." });
 
-  const wantsStream = body.stream === true;
-  try {
-    let upstream;
-    let data = {};
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      try {
-        upstream = await fetch(ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify({
-            model: MODEL,
-            system_instruction: SYSTEM_INSTRUCTION,
-            input: transcript,
-            generation_config: { thinking_level: "low" },
-            stream: wantsStream,
-            store: false
-          }),
-          signal: AbortSignal.timeout(60000)
-        });
-        if (!wantsStream || !upstream.ok) data = await upstream.json().catch(() => ({}));
-      } catch (error) {
-        if (attempt === 0 && error && error.name === "TimeoutError") {
-          await new Promise(resolve => setTimeout(resolve, 900));
-          continue;
-        }
-        throw error;
-      }
-      if (upstream.ok || (upstream.status !== 503 && upstream.status !== 502)) break;
-      if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 1200));
-    }
-    if (!upstream || !upstream.ok) {
-      const providerCode = data && data.error && data.error.code;
-      if (upstream && upstream.status === 429) return reply(res, 429, { error: "Gemini's usage limit has been reached for now. Please try again later." });
-      if (upstream && (upstream.status === 401 || upstream.status === 403)) return reply(res, 502, { error: "Gemini rejected the server credential. Check the GEMINI_API_KEY secret in Vercel." });
-      console.error("Gemini API request failed after retry", { status: upstream ? upstream.status : 0, providerCode });
-      return reply(res, 503, { error: "Gemini is temporarily busy. JARVIS tried again automatically; please send your message once more in a moment." });
-    }
-    if (wantsStream) {
-      if (!upstream.body || typeof upstream.body.getReader !== "function") {
-        return reply(res, 502, { error: "Streaming is unavailable right now. Please try again." });
-      }
-      res.statusCode = 200;
-      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-      res.setHeader("Cache-Control", "no-cache, no-transform");
-      res.setHeader("Connection", "keep-alive");
-      res.setHeader("X-Accel-Buffering", "no");
-      res.flushHeaders && res.flushHeaders();
-      const reader = upstream.body.getReader();
-      try {
-        while (true) {
-          const part = await reader.read();
-          if (part.done) break;
-          if (part.value) res.write(Buffer.from(part.value));
-        }
-        res.end();
-      } catch (streamError) {
-        console.error("JARVIS Gemini stream interrupted", streamError && streamError.name ? streamError.name : "unknown");
-        if (!res.writableEnded) res.end();
-      }
-      return;
-    }
-    const text = getText(data);
-    if (!text) return reply(res, 502, { error: "Gemini returned an empty response. Please try again." });
-    return reply(res, 200, { reply: text, model: MODEL });
-  } catch (error) {
-    console.error("JARVIS Gemini request error", error && error.name ? error.name : "unknown");
-    return reply(res, 504, { error: "JARVIS timed out while contacting Gemini. Please try again." });
+  const transcript = safeMessages.join("\n\n");
+  if (transcript.length > 12000) {
+    return reply(res, 413, { error: "This conversation is too long. Start a new chat and try again." });
   }
+
+  let upstream;
+  let data = {};
+  let lastError = null;
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    try {
+      upstream = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          model: MODEL,
+          system_instruction: SYSTEM_INSTRUCTION,
+          input: transcript,
+          generation_config: { thinking_level: "low" },
+          stream: false,
+          store: false
+        }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+      });
+
+      data = await upstream.json().catch(() => ({}));
+
+      if (upstream.ok) break;
+
+      const retryable = [500, 502, 503, 504].includes(upstream.status);
+      if (!retryable || attempt === MAX_ATTEMPTS) break;
+
+      console.warn("JARVIS provider returned a temporary error; retrying", {
+        status: upstream.status,
+        attempt
+      });
+      await wait(500 * (2 ** (attempt - 1)));
+    } catch (error) {
+      lastError = error;
+      const timedOut = error && error.name === "TimeoutError";
+      console.warn("JARVIS provider connection attempt failed", {
+        error: timedOut ? "timeout" : "network",
+        attempt
+      });
+      if (attempt === MAX_ATTEMPTS) break;
+      await wait(500 * (2 ** (attempt - 1)));
+    }
+  }
+
+  if (!upstream || !upstream.ok) {
+    const status = upstream && upstream.status;
+    const providerCode = data && data.error && data.error.code;
+
+    if (status === 429) {
+      return reply(res, 429, {
+        error: "Gemini's usage limit has been reached. Please wait a little and try again."
+      }, { "Retry-After": "20" });
+    }
+    if (status === 401 || status === 403) {
+      console.error("Gemini rejected the server credential", { status, providerCode });
+      return reply(res, 502, { error: "JARVIS could not authenticate with its AI provider. The server configuration needs attention." });
+    }
+
+    console.error("JARVIS AI provider unavailable after retries", {
+      status: status || 0,
+      providerCode,
+      lastError: lastError && lastError.name ? lastError.name : undefined
+    });
+    return reply(res, 503, {
+      error: "JARVIS could not reach Gemini after several attempts. Your message is still here; please try again shortly."
+    }, { "Retry-After": "5" });
+  }
+
+  const text = getText(data);
+  if (!text) {
+    console.error("Gemini returned no model text", { model: MODEL });
+    return reply(res, 502, { error: "Gemini returned an empty response. Please try again." });
+  }
+
+  // Keep the existing browser's SSE interface, but relay a completed answer.
+  // Buffering the provider response prevents mid-stream provider disconnects
+  // from leaving the browser with a broken or incomplete event stream.
+  if (body.stream === true) {
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    res.flushHeaders && res.flushHeaders();
+
+    try {
+      sendEvent(res, {
+        event_type: "step.delta",
+        delta: { type: "text", text }
+      });
+      res.write("data: [DONE]\n\n");
+      res.end();
+    } catch (error) {
+      console.error("JARVIS could not deliver the completed response", error && error.name ? error.name : "unknown");
+      if (!res.writableEnded) res.end();
+    }
+    return;
+  }
+
+  return reply(res, 200, { reply: text, model: MODEL });
 };
