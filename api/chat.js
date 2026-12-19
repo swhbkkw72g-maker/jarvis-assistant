@@ -39,12 +39,28 @@ module.exports = async function handler(req, res) {
   }
   const origin = req.headers.origin;
   const host = req.headers.host;
+  const nativeOrigins = new Set(["capacitor://localhost", "https://localhost"]);
+  let isSameOrigin = false;
   if (origin && host) {
     try {
-      if (new URL(origin).host !== host) return reply(res, 403, { error: "Request origin not allowed." });
+      const parsedOrigin = new URL(origin);
+      isSameOrigin = parsedOrigin.host === host && ["http:", "https:"].includes(parsedOrigin.protocol);
     } catch (_) {
       return reply(res, 403, { error: "Request origin not allowed." });
     }
+    if (!isSameOrigin && !nativeOrigins.has(origin)) {
+      return reply(res, 403, { error: "Request origin not allowed." });
+    }
+    if (nativeOrigins.has(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    }
+  }
+  if (req.method === "OPTIONS") {
+    res.setHeader("Allow", "GET, POST, OPTIONS");
+    return res.status(204).end();
   }
   const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
   const now = Date.now();
