@@ -1,0 +1,72 @@
+name: JARVIS iOS Simulator Build
+
+on:
+  push:
+    branches:
+      - native-app-foundation
+    paths:
+      - "index.html"
+      - "api/**"
+      - "icon.svg"
+      - "manifest.webmanifest"
+      - "package.json"
+      - "capacitor.config.ts"
+      - "scripts/**"
+      - ".github/workflows/ios-simulator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios-simulator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      JARVIS_API_BASE: https://jarvis-assistant-git-native-app-foundation-jarvis-06e9.vercel.app
+    steps:
+      - name: Check out JARVIS
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build native web assets
+        run: npm run build:native
+
+      - name: Generate iOS project
+        run: npx cap add ios
+
+      - name: Sync iOS project
+        run: npx cap sync ios
+
+      - name: Compile for iOS Simulator
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/JARVIS-DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package simulator app
+        run: |
+          cd "$RUNNER_TEMP/JARVIS-DerivedData/Build/Products/Debug-iphonesimulator"
+          /usr/bin/zip -r "$GITHUB_WORKSPACE/JARVIS-iOS-Simulator.zip" App.app
+
+      - name: Upload simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-iOS-Simulator
+          path: JARVIS-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 7
