@@ -30,13 +30,6 @@ function getText(data) {
     .trim();
 }
 module.exports = async function handler(req, res) {
-  if (req.method === "GET") {
-    return reply(res, 200, { ok: true, service: "jarvis-chat", configured: Boolean(process.env.GEMINI_API_KEY) });
-  }
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "GET, POST");
-    return reply(res, 405, { error: "Method not allowed." });
-  }
   const origin = req.headers.origin;
   const host = req.headers.host;
   const nativeOrigins = new Set(["capacitor://localhost", "https://localhost"]);
@@ -60,7 +53,15 @@ module.exports = async function handler(req, res) {
   }
   if (req.method === "OPTIONS") {
     res.setHeader("Allow", "GET, POST, OPTIONS");
-    return res.status(204).end();
+    res.statusCode = 204;
+    return res.end();
+  }
+  if (req.method === "GET") {
+    return reply(res, 200, { ok: true, service: "jarvis-chat", configured: Boolean(process.env.GEMINI_API_KEY) });
+  }
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST, OPTIONS");
+    return reply(res, 405, { error: "Method not allowed." });
   }
   const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
   const now = Date.now();
