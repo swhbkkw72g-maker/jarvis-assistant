@@ -75,6 +75,7 @@ module.exports = async function handler(req, res) {
   const transcript = safeMessages.join("\n\n");
   if (transcript.length > 12000) return reply(res, 413, { error: "This conversation is too long. Start a new chat and try again." });
 
+  const wantsStream = body.stream === true;
   try {
     let upstream;
     let data = {};
@@ -88,11 +89,12 @@ module.exports = async function handler(req, res) {
             system_instruction: SYSTEM_INSTRUCTION,
             input: transcript,
             generation_config: { thinking_level: "low" },
+            stream: wantsStream,
             store: false
           }),
           signal: AbortSignal.timeout(60000)
         });
-        data = await upstream.json().catch(() => ({}));
+        if (!wantsStream || !upstream.ok) data = await upstream.json().catch(() => ({}));
       } catch (error) {
         if (attempt === 0 && error && error.name === "TimeoutError") {
           await new Promise(resolve => setTimeout(resolve, 900));
@@ -109,6 +111,30 @@ module.exports = async function handler(req, res) {
       if (upstream && (upstream.status === 401 || upstream.status === 403)) return reply(res, 502, { error: "Gemini rejected the server credential. Check the GEMINI_API_KEY secret in Vercel." });
       console.error("Gemini API request failed after retry", { status: upstream ? upstream.status : 0, providerCode });
       return reply(res, 503, { error: "Gemini is temporarily busy. JARVIS tried again automatically; please send your message once more in a moment." });
+    }
+    if (wantsStream) {
+      if (!upstream.body || typeof upstream.body.getReader !== "function") {
+        return reply(res, 502, { error: "Streaming is unavailable right now. Please try again." });
+      }
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+      res.setHeader("X-Accel-Buffering", "no");
+      res.flushHeaders && res.flushHeaders();
+      const reader = upstream.body.getReader();
+      try {
+        while (true) {
+          const part = await reader.read();
+          if (part.done) break;
+          if (part.value) res.write(Buffer.from(part.value));
+        }
+        res.end();
+      } catch (streamError) {
+        console.error("JARVIS Gemini stream interrupted", streamError && streamError.name ? streamError.name : "unknown");
+        if (!res.writableEnded) res.end();
+      }
+      return;
     }
     const text = getText(data);
     if (!text) return reply(res, 502, { error: "Gemini returned an empty response. Please try again." });
