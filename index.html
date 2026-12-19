@@ -58,8 +58,7 @@ log.appendChild(p);log.scrollTop=log.scrollHeight;
 function send(){
 const value=input.value.trim();if(!value)return;
 add('YOU',value);input.value='';
-add('JARVIS','I received your message. My real AI brain has not been connected yet, but the interface is working.');
-}
+add('JARVIS', 'I received your message. My real AI brain has not been connected yet, but the interface is working.') 
 document.getElementById('send').addEventListener('click',send);
 input.addEventListener('keydown',e=>{if(e.key==='Enter')send();});
 </script>
