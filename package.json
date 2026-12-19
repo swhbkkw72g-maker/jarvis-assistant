@@ -4,9 +4,9 @@
   "private": true,
   "description": "JARVIS personal AI assistant — shared web and native app foundation",
   "scripts": {
-    "build": "node scripts/build.js",
+    "build:native": "node scripts/build.js",
     "cap:add:ios": "cap add ios",
-    "cap:sync": "npm run build && cap sync ios",
+    "cap:sync": "npm run build:native && cap sync ios",
     "cap:open:ios": "cap open ios"
   },
   "dependencies": {
