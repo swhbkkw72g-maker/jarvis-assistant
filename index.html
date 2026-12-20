@@ -27,6 +27,28 @@
 .send{font-size:13px;padding:0 20px;border-radius:15px}
 @media(max-width:420px){.chatbox{height:min(68vh,760px);min-height:390px;padding:15px}.bubble{font-size:16px;line-height:1.7}.bubble.user{max-width:92%}}
 
+
+/* JARVIS gold Siri-style home */
+:root{--gold:#e8bd70;--amber:#f6a94c}
+#home{min-height:calc(100dvh - 104px)}
+#home.screen.active{display:flex;flex-direction:column}
+.siri-home{width:100%;min-height:calc(100dvh - 120px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px 4px 28px;position:relative}
+.siri-brand{position:absolute;top:12px;font-size:12px;letter-spacing:.38em;color:#e7c78d;font-weight:650}
+.siri-orb-wrap{width:min(68vw,280px);height:min(68vw,280px);max-height:280px;max-width:280px;display:grid;place-items:center;margin:22px auto 20px;filter:drop-shadow(0 0 28px #d99b4a33)}
+.siri-orb{width:100%;height:100%;border-radius:50%;position:relative;overflow:hidden;background:radial-gradient(ellipse at 34% 28%,#fff1c8 0%,#e7b75e 9%,#b76b2d 24%,#24150f 52%,#090909 72%);box-shadow:inset -18px -22px 45px #000b,inset 12px 10px 32px #ffe8b266,0 0 42px #e2a34c44;border:1px solid #f3cb8466;animation:orb-breathe 4s ease-in-out infinite}
+.siri-orb:before,.siri-orb:after{content:"";position:absolute;inset:-20%;border-radius:44%;background:conic-gradient(from 20deg,transparent 0 12%,#ffda9a 18%,#e49b48 25%,transparent 34% 48%,#fff0c9 56%,#c87935 65%,transparent 75% 100%);filter:blur(13px);opacity:.85;animation:orb-flow 8s linear infinite}
+.siri-orb:after{inset:12%;background:radial-gradient(ellipse at 45% 35%,#fff6d7aa,transparent 34%),conic-gradient(from 180deg,transparent,#f5bd69aa,transparent,#fff0c488,transparent);filter:blur(9px);animation:orb-flow 11s linear infinite reverse;mix-blend-mode:screen}
+.siri-orb i{position:absolute;z-index:2;left:-15%;width:130%;height:26%;border-radius:50%;border-top:2px solid #ffe7b8bb;border-bottom:1px solid #d88e43aa;filter:blur(5px);transform:rotate(-18deg);animation:orb-wave 5s ease-in-out infinite}
+.siri-orb i:nth-child(1){top:25%}.siri-orb i:nth-child(2){top:39%;animation-delay:-1.2s;transform:rotate(14deg)}.siri-orb i:nth-child(3){top:54%;animation-delay:-2.4s;transform:rotate(-10deg)}.siri-orb i:nth-child(4){top:67%;animation-delay:-3.1s;transform:rotate(20deg)}
+.siri-greeting{font-size:25px;font-weight:400;letter-spacing:.01em;color:#fff1d6;margin:5px 0 7px}.siri-prompt{font-size:14px;color:#c4ad8d;margin:0 0 22px}
+.siri-compose{width:min(100%,520px);display:flex;gap:10px;align-items:center;padding:8px 9px 8px 17px;border:1px solid #b98a4c55;background:#17120de8;border-radius:28px;box-shadow:0 8px 30px #0005}
+.siri-compose input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff1d6;font-size:16px;padding:10px 0}.siri-compose input::placeholder{color:#a48c6c}.siri-compose button{width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(145deg,#f4d394,#bd7934);color:#21150b;font-size:24px;padding:0;line-height:1}
+.siri-mic{width:58px;height:58px;margin-top:19px;border-radius:50%;border:1px solid #e7b86c88;background:radial-gradient(circle at 35% 25%,#f3d59d,#a9682e 78%);color:#21150b;box-shadow:0 0 26px #d99b4a44;display:grid;place-items:center}.siri-mic span{font-size:23px}.siri-mic.listening{animation:mic-pulse 1s ease-in-out infinite;background:#f1d18f}
+.siri-hint{font-size:11px;color:#a48c6c;margin:11px 0 14px}.siri-chat-link{background:transparent;border:0;color:#d6b77f;font-size:10px;letter-spacing:.16em;padding:10px}
+.nav{background:linear-gradient(180deg,#08070600,#080706ee 20%,#080706)}.nav-inner{background:#17120de8;border-color:#b98a4c44}.nav button.active{color:#f1ca86;background:#3a2918}.nav button{color:#a48c6c}
+@keyframes orb-breathe{50%{transform:scale(1.025);box-shadow:inset -18px -22px 45px #000b,inset 12px 10px 32px #ffe8b288,0 0 58px #e2a34c66}}
+@keyframes orb-flow{to{transform:rotate(360deg)}}@keyframes orb-wave{0%,100%{transform:translateY(-7px) rotate(-18deg);opacity:.55}50%{transform:translateY(10px) rotate(13deg);opacity:1}}@keyframes mic-pulse{50%{box-shadow:0 0 0 12px #e7b86c22,0 0 32px #e7b86c77}}
+@media(prefers-reduced-motion:reduce){.siri-orb,.siri-orb:before,.siri-orb:after,.siri-orb i,.siri-mic{animation:none!important}}
 </style></head><body>
 <div id="jarvis-splash" role="status" aria-live="polite">
   <div class="splash-orbit"><span>J</span></div>
@@ -48,7 +70,17 @@
 @keyframes jarvisSplashLoad{to{width:100%}}@keyframes jarvisSplashSpin{to{transform:rotate(360deg)}}@keyframes jarvisSplashOut{to{opacity:0;visibility:hidden;pointer-events:none}}
 @media(prefers-reduced-motion:reduce){#jarvis-splash{animation:none;opacity:0;visibility:hidden}}
 </style><div class="app"><header class="top"><div><div class="brand">J.A.R.V.I.S.</div><div class="subbrand">PERSONAL INTELLIGENCE SYSTEM</div></div><div class="top-right"><i class="dot"></i> INTERFACE ONLINE</div></header><main>
-<section class="screen active" id="home"><div class="hero"><div class="eyebrow">JUST A RATHER VERY INTELLIGENT SYSTEM</div><h1>GOOD DAY</h1><div class="tagline">HOW CAN I ASSIST YOU?</div><div class="core-wrap"><div class="orbit"></div><div class="orbit two"></div><div class="core"><div class="core-letter">J</div></div></div><div class="state"><i class="dot"></i> INTERFACE ONLINE · GEMINI AI CONNECTED</div></div><div class="section-head"><h2>YOUR ASSISTANT</h2><span>APP BUILD 0.1</span></div><div class="glass welcome"><h3 class="welcome-title">At your service.</h3><p>Your JARVIS interface is online. Gemini powers conversations through a secure server connection. Cloud chat history and saved personal memories are available when you sign in. Voice controls, reminders and the JN Global Store workspace are also available.</p></div><div class="section-head"><h2>QUICK ACCESS</h2><span>SELECT A MODULE</span></div><div class="grid"><button class="tile" data-go="chat"><div class="tile-icon">⌁</div><strong>Talk to JARVIS</strong><small>Open your conversation</small></button><button class="tile" data-go="mission-control"><div class="tile-icon">◈</div><strong>Mission Control</strong><small>System status and operations</small></button><button class="tile" data-go="settings"><div class="tile-icon">⚙</div><strong>System settings</strong><small>App information</small></button><button class="tile" data-go="chat"><div class="tile-icon">◉</div><strong>Voice interface</strong><small>Speak and hear spoken replies</small></button></div><div class="install-tip">On iPhone: open in Safari, tap Share, then Add to Home Screen.</div></section>
+<section class="screen active" id="home">
+<div class="siri-home">
+ <div class="siri-brand">J.A.R.V.I.S.</div>
+ <div class="siri-orb-wrap" aria-label="JARVIS animated voice orb"><div class="siri-orb"><i></i><i></i><i></i><i></i></div></div>
+ <p class="siri-greeting" id="home-greeting">Hello, Mr James.</p>
+ <p class="siri-prompt" id="home-prompt">How can I help you today?</p>
+ <form class="siri-compose" id="home-form"><input id="home-message" autocomplete="off" placeholder="Ask JARVIS anything…" aria-label="Ask JARVIS anything"><button type="submit" aria-label="Send message">↑</button></form>
+ <button class="siri-mic" id="home-mic" type="button" aria-label="Talk to JARVIS"><span>🎙</span></button>
+ <p class="siri-hint" id="home-voice-status">Tap the orb microphone to speak</p>
+ <button class="siri-chat-link" type="button" data-go="chat">OPEN CONVERSATION</button>
+</div></section>
 <section class="screen" id="chat"><div class="section-head"><h2>JARVIS CONVERSATION</h2><div class="chat-actions"><span>GEMINI AI</span><button type="button" id="export-chat">EXPORT</button><button type="button" id="clear-history">CLEAR HISTORY</button></div></div><div class="glass chatbox"><div class="chat-log" id="log" aria-live="polite"><div class="bubble jarvis"><span class="who">JARVIS · INTERFACE</span>Good day. I'm online and connected to Gemini. How can I assist you?</div></div><form class="compose" id="form"><button class="voice-btn" type="button" id="mic" aria-label="Start voice input" title="Voice input">🎙</button><input id="message" autocomplete="off" placeholder="Message JARVIS…" aria-label="Message JARVIS"><button class="voice-btn" type="button" id="speak-toggle" title="Toggle spoken replies" aria-label="Toggle spoken replies">🔊</button><button class="send" type="submit">SEND</button></form></div><div class="notice" id="chat-sync-status" aria-live="polite">Checking your JARVIS cloud sync status… Do not enter passwords or private information.</div></section>
 <section class="screen" id="mission-control">
 <div class="mc-hero">
@@ -101,6 +133,12 @@
 const screens=[...document.querySelectorAll('.screen')],nav=[...document.querySelectorAll('[data-tab]')];
 function go(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));nav.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});}
 nav.forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+/* Siri-style home controls: text and voice route through the existing Gemini chat. */
+function setHomeGreeting(){const h=new Date().getHours();const n=document.getElementById('home-greeting');if(n)n.textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Mr James.';}
+setHomeGreeting();
+document.getElementById('home-form').addEventListener('submit',e=>{e.preventDefault();const field=document.getElementById('home-message'),value=field.value.trim();if(!value)return;go('chat');document.getElementById('message').value=value;field.value='';document.getElementById('form').requestSubmit();});
+document.getElementById('home-mic').addEventListener('click',()=>{go('chat');const mic=document.getElementById('mic');if(mic&&!mic.disabled)mic.click();else document.getElementById('voice-status').textContent='Voice input is not supported in this browser. You can still type a message.';});
+
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 const HISTORY_KEY='jarvis.chat.history.v1';
 const SUPABASE_URL='https://icmoylamxtsovnecczpr.supabase.co';
@@ -231,9 +269,10 @@ function renderReminders(){const list=el('reminder-list');list.replaceChildren()
 el('reminder-save').addEventListener('click',()=>{const text=el('reminder-text').value.trim(),time=el('reminder-time').value,when=new Date(time).getTime();if(!text||!time||!Number.isFinite(when)||when<=Date.now()){alert('Enter a reminder and choose a future date and time.');return;}reminders.push({id:Date.now().toString(36),text,time:new Date(when).toISOString(),notified:false});writeLocal(REMINDER_KEY,reminders);el('reminder-text').value='';el('reminder-time').value='';renderReminders();if('Notification'in window&&Notification.permission==='default'){Notification.requestPermission().then(permission=>{if(permission==='granted')el('voice-status').textContent='Reminder notifications are enabled on this browser.';}).catch(()=>{});}});
 function checkReminders(){const now=Date.now();let changed=false;reminders.forEach(r=>{if(!r.notified&&new Date(r.time).getTime()<=now){r.notified=true;changed=true;alert('JARVIS REMINDER: '+r.text);if('Notification'in window&&Notification.permission==='granted')new Notification('JARVIS reminder',{body:r.text});}});if(changed)writeLocal(REMINDER_KEY,reminders);}
 renderStore();renderReminders();checkReminders();setInterval(checkReminders,15000);
-let speechEnabled=false;
-function speak(text){if(!speechEnabled||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.rate=1;utterance.pitch=1;window.speechSynthesis.speak(utterance);}
-el('speak-toggle').addEventListener('click',()=>{speechEnabled=!speechEnabled;el('speak-toggle').textContent=speechEnabled?'🔈':'🔊';if(!speechEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();});
+let speechEnabled=localStorage.getItem('jarvis.voice.enabled')!=='false';
+function speak(text){if(!speechEnabled||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);const voices=window.speechSynthesis.getVoices();const preferred=voices.find(v=>/^en/i.test(v.lang)&&/daniel|alex|aaron|fred|male/i.test(v.name));if(preferred)utterance.voice=preferred;utterance.rate=.94;utterance.pitch=.88;window.speechSynthesis.speak(utterance);}
+
+el('speak-toggle').addEventListener('click',()=>{speechEnabled=!speechEnabled;localStorage.setItem('jarvis.voice.enabled',String(speechEnabled));el('speak-toggle').textContent=speechEnabled?'🔈':'🔊';if(!speechEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();});
 el('voice-test').addEventListener('click',()=>{if(!('speechSynthesis'in window)){el('voice-status').textContent='This browser does not support spoken replies.';return;}const test=new SpeechSynthesisUtterance('Good day. JARVIS voice output is operational.');window.speechSynthesis.speak(test);el('voice-status').textContent='Spoken voice test started.';});
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SpeechRecognition){const recognition=new SpeechRecognition();recognition.lang='en-ZM';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>el('mic').classList.add('listening');recognition.onend=()=>el('mic').classList.remove('listening');recognition.onerror=e=>{el('voice-status').textContent='Voice input: '+e.error+'. Check microphone permission and use HTTPS.';};recognition.onresult=e=>{el('message').value=e.results[0][0].transcript;el('message').focus();};el('mic').addEventListener('click',()=>{try{recognition.start();}catch(_){el('voice-status').textContent='Voice recognition is already active.';}});el('voice-status').textContent='Voice input is available. Tap the microphone in Chat and allow microphone access.';}else{el('mic').disabled=true;el('mic').title='Voice input is not supported by this browser';el('voice-status').textContent='This browser does not support speech recognition. Try a supported browser such as Chrome; spoken replies may still work.';}
