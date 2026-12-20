@@ -254,10 +254,14 @@ body{background:radial-gradient(ellipse at 50% -10%,#191919 0%,#080808 48%,#0303
  <div class="more-head"><button class="round-control" id="drawer-open" type="button" aria-label="Open menu">☰</button><h2>Explore JARVIS</h2><button class="round-control" type="button" data-go="settings" aria-label="Settings">⚙</button></div>
  <div class="more-grid">
   <button class="more-card" type="button" data-more="library"><span class="more-icon">▣</span><strong>Library</strong><small>Saved memories and resources</small></button>
-  <button class="more-card" type="button" data-go="workspace"><span class="more-icon">▰</span><strong>Projects</strong><small>JN Store and active workspaces</small></button>
-  <button class="more-card" type="button" data-go="workspace"><span class="more-icon">▦</span><strong>Scheduled</strong><small>Reminders and upcoming tasks</small></button>
-  <button class="more-card" type="button" data-more="remote"><span class="more-icon">⌁</span><strong>Remote</strong><small>Authorised device connections</small></button>
-  <button class="more-card" type="button" data-more="plugins"><span class="more-icon">⟳</span><strong>Plugins</strong><small>Tools and connected services</small></button>
+  <button class="more-card" type="button" data-go="workspace"><span class="more-icon">▰</span><strong>Projects</strong><small>JN Store and workspaces</small></button>
+  <button class="more-card" type="button" data-more="images"><span class="more-icon">▧</span><strong>Images</strong><small>Image creation workspace</small></button>
+  <button class="more-card" type="button" data-more="scheduled"><span class="more-icon">◷</span><strong>Scheduled</strong><small>Reminders and tasks</small></button>
+  <button class="more-card" type="button" data-more="codex"><span class="more-icon">⌘</span><strong>Codex</strong><small>Code and app development</small></button>
+  <button class="more-card" type="button" data-more="plugins"><span class="more-icon">⟳</span><strong>Plugins</strong><small>Connected tools and services</small></button>
+  <button class="more-card" type="button" data-more="finance"><span class="more-icon">＄</span><strong>Finance</strong><small>Sales and money overview</small></button>
+  <button class="more-card" type="button" data-more="health"><span class="more-icon">♡</span><strong>Health</strong><small>Personal wellness workspace</small></button>
+  <button class="more-card" type="button" data-more="sites"><span class="more-icon">◎</span><strong>Sites</strong><small>Web research and shortcuts</small></button>
   <button class="more-card" type="button" data-go="settings"><span class="more-icon">☷</span><strong>Customize</strong><small>Memory, voice and personality</small></button>
  </div>
  <p class="more-hint">Your JARVIS workspace · Tools appear here as they become available</p>
@@ -291,7 +295,18 @@ document.getElementById('drawer-close').addEventListener('click',closeJarvisDraw
 drawerBackdrop.addEventListener('click',closeJarvisDrawer);
 document.getElementById('drawer-new-chat').addEventListener('click',()=>{closeJarvisDrawer();go('chat');document.getElementById('new-chat').click();});
 function renderDrawerChats(){const box=document.getElementById('drawer-chats');if(!box)return;box.replaceChildren();let archives=[];try{archives=JSON.parse(localStorage.getItem('jarvis.chat.archives.v1')||'[]');}catch(_){}if(!archives.length){const p=document.createElement('span');p.className='drawer-label';p.textContent='No archived chats yet';box.append(p);return;}archives.slice(0,20).forEach((item,i)=>{const b=document.createElement('button');b.className='drawer-chat';b.type='button';b.textContent=item.title||('Conversation '+(i+1));b.addEventListener('click',()=>{closeJarvisDrawer();go('chat');const saved=Array.isArray(item.messages)?item.messages:[];conversation.splice(0,conversation.length,...saved);try{localStorage.setItem(HISTORY_KEY,JSON.stringify(conversation));}catch(_){}renderConversation();});box.append(b);});}
-document.querySelectorAll('[data-more]').forEach(button=>button.addEventListener('click',()=>{const panel=document.getElementById('more-detail'),title=document.getElementById('more-detail-title'),copy=document.getElementById('more-detail-copy');const type=button.dataset.more;title.textContent=type==='library'?'Library':'Remote access';copy.textContent=type==='library'?'Your saved JARVIS memories are available in Customize → Memory. A full searchable file library can be connected as a future module.':'Remote device control is not connected yet. This space is reserved for devices you own or are authorised to manage; no device access is active.';panel.classList.add('open');}));
+const moreInfo={
+library:['Library','Your saved JARVIS memories are managed in Customize → Memory. A searchable document library can be added as a connected service.'],
+images:['Images','This is the JARVIS image workspace. Image creation is not connected inside this app yet; the section is reserved for a future image-generation integration.'],
+scheduled:['Scheduled','Open Mission Control for your current reminders and task overview. Reminder scheduling is currently stored on this device.'],
+codex:['Codex','Use the JARVIS chat to plan and write code. A dedicated coding workspace and repository actions can be connected here.'],
+plugins:['Plugins','Your plug-in directory will list connected services here. No external plug-ins are currently connected.'],
+finance:['Finance','Your JN Global Store stock, sales and profit tools are available in Projects → JN Global Store.'],
+health:['Health','A private wellness workspace can be added here. No medical records or health account is connected.'],
+sites:['Sites','Use JARVIS chat for web research. Saved website shortcuts and browsing integrations can be added here.'],
+remote:['Remote access','Remote device control is not connected yet. This space is reserved for devices you own or are authorised to manage.']
+};
+document.querySelectorAll('[data-more]').forEach(button=>button.addEventListener('click',()=>{const panel=document.getElementById('more-detail'),title=document.getElementById('more-detail-title'),copy=document.getElementById('more-detail-copy');const info=moreInfo[button.dataset.more];if(!info)return;title.textContent=info[0];copy.textContent=info[1];panel.classList.add('open');if(button.dataset.more==='scheduled')setTimeout(()=>go('mission-control'),900);if(button.dataset.more==='finance')setTimeout(()=>go('workspace'),900);}));
 document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>{closeJarvisDrawer();}));
 document.getElementById('more-search-input').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.target.value.trim().toLowerCase();if(!q)return;if(q.includes('chat')||q.includes('conversation'))go('chat');else if(q.includes('store')||q.includes('project')||q.includes('sale'))go('workspace');else if(q.includes('memory')||q.includes('setting')||q.includes('voice'))go('settings');else if(q.includes('mission')||q.includes('status'))go('mission-control');}});
 
