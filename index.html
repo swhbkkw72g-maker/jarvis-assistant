@@ -49,6 +49,37 @@
 @keyframes orb-breathe{50%{transform:scale(1.025);box-shadow:inset -18px -22px 45px #000b,inset 12px 10px 32px #ffe8b288,0 0 58px #e2a34c66}}
 @keyframes orb-flow{to{transform:rotate(360deg)}}@keyframes orb-wave{0%,100%{transform:translateY(-7px) rotate(-18deg);opacity:.55}50%{transform:translateY(10px) rotate(13deg);opacity:1}}@keyframes mic-pulse{50%{box-shadow:0 0 0 12px #e7b86c22,0 0 32px #e7b86c77}}
 @media(prefers-reduced-motion:reduce){.siri-orb,.siri-orb:before,.siri-orb:after,.siri-orb i,.siri-mic{animation:none!important}}
+
+/* Unified JARVIS gold theme: all screens, including conversation and splash */
+:root{color-scheme:dark;--bg:#080706;--cyan:#e8bd70;--text:#fff1d6;--muted:#b39a76;--line:rgba(232,189,112,.24)}
+html,body{background:#080706!important}
+body{background:radial-gradient(ellipse at 50% 0%,#382513 0%,#17100a 38%,#080706 78%)!important;color:#fff1d6}
+.top .brand,.section-head h2,.tool-panel h3,.tile-icon,.mc-stat strong,.mc-action b{color:#e8bd70}
+.subbrand,.top-right,.section-head span,.notice,.tool-note,.mc-note{color:#b39a76}
+.glass,.chatbox{background:linear-gradient(145deg,#21170eeF,#100c08f5)!important;border-color:#8e683b66!important;box-shadow:0 12px 40px #0008}
+.chat-actions button,.tool-action.secondary{background:#21170e!important;border-color:#9a713f77!important;color:#e8bd70!important}
+.bubble.jarvis{background:linear-gradient(145deg,#2b1e12,#17100a)!important;border:1px solid #9c713f88!important;color:#fff1d6!important;border-radius:16px!important}
+.bubble.user{background:linear-gradient(145deg,#65421f,#382312)!important;border:1px solid #d6a65d!important;color:#fff5df!important}
+.bubble .who{color:#e8bd70!important}
+.compose{border-top-color:#8e683b66!important}
+.compose input,.tool-field input,.tool-field select{background:#100c08!important;border-color:#9a713f88!important;color:#fff1d6!important}
+.compose input:focus{border-color:#e8bd70!important}
+.send,.tool-action,.mc-primary{background:linear-gradient(145deg,#f2d49a,#b87936)!important;border:1px solid #f2d49a!important;color:#21150b!important}
+.voice-btn{background:#21170e!important;border-color:#b98a4c!important;color:#f1d29a!important}
+.nav{background:linear-gradient(180deg,#08070600,#080706ee 20%,#080706)!important}
+.nav-inner{background:#17120de8!important;border-color:#b98a4c66!important}
+.nav button{color:#b39a76!important}
+.nav button.active{color:#f1ca86!important;background:#3a2918!important}
+.tile,.mc-stat,.mc-action,.tool-stat{background:linear-gradient(145deg,#2b1e12,#120d08)!important;border-color:#8e683b66!important}
+.state,.pill{border-color:#b98a4c66!important;color:#e8bd70!important;background:#21170e!important}
+#jarvis-splash{background:radial-gradient(ellipse at 50% 42%,#382513 0%,#17100a 43%,#080706 100%)!important;color:#fff1d6!important}
+#jarvis-splash .splash-orbit{border-color:#e8bd70!important;box-shadow:0 0 34px #d99b4a55,inset 0 0 25px #e8bd7033!important}
+#jarvis-splash .splash-orbit:before{border-color:#e8bd7088!important}
+#jarvis-splash .splash-orbit span,#jarvis-splash .splash-status{color:#e8bd70!important;text-shadow:0 0 22px #d99b4a!important}
+#jarvis-splash .splash-kicker{color:#b39a76!important}
+#jarvis-splash .splash-track{background:#4b351d!important}
+#jarvis-splash .splash-track i{background:#e8bd70!important;box-shadow:0 0 10px #e8bd70!important}
+
 </style></head><body>
 <div id="jarvis-splash" role="status" aria-live="polite">
   <div class="splash-orbit"><span>J</span></div>
