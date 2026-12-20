@@ -1,4 +1,4 @@
-const CACHE='jarvis-app-shell-v9';
+const CACHE='jarvis-app-shell-v10';
 const ASSETS=['/','/manifest.webmanifest','/icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
