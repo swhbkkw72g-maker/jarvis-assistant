@@ -27,7 +27,27 @@
 .send{font-size:13px;padding:0 20px;border-radius:15px}
 @media(max-width:420px){.chatbox{height:min(68vh,760px);min-height:390px;padding:15px}.bubble{font-size:16px;line-height:1.7}.bubble.user{max-width:92%}}
 
-</style></head><body><div class="app"><header class="top"><div><div class="brand">J.A.R.V.I.S.</div><div class="subbrand">PERSONAL INTELLIGENCE SYSTEM</div></div><div class="top-right"><i class="dot"></i> INTERFACE ONLINE</div></header><main>
+</style></head><body>
+<div id="jarvis-splash" role="status" aria-live="polite">
+  <div class="splash-orbit"><span>J</span></div>
+  <p class="splash-kicker">PERSONAL INTELLIGENCE SYSTEM</p>
+  <h1>Hello, Mr James.</h1>
+  <p class="splash-status">JARVIS IS INITIALISING</p>
+  <div class="splash-track"><i></i></div>
+</div>
+<style>
+#jarvis-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;background:radial-gradient(ellipse at 50% 42%,#12384b 0%,#091b29 43%,#050d15 100%);color:#e8f7ff;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;animation:jarvisSplashOut .7s ease 3.1s forwards}
+#jarvis-splash .splash-orbit{width:108px;height:108px;border:1px solid #66e5ff99;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 34px #24c8ef55,inset 0 0 25px #42d9ff33;position:relative;margin-bottom:30px}
+#jarvis-splash .splash-orbit:before{content:"";position:absolute;inset:-12px;border:1px dashed #66e5ff66;border-radius:50%;animation:jarvisSplashSpin 12s linear infinite}
+#jarvis-splash .splash-orbit span{font-size:48px;font-weight:300;color:#d7fbff;text-shadow:0 0 22px #66e5ff}
+#jarvis-splash .splash-kicker{font-size:9px;letter-spacing:.28em;color:#89a5b6;margin:0 0 12px}
+#jarvis-splash h1{font-size:27px;letter-spacing:.04em;font-weight:400;margin:0 0 24px}
+#jarvis-splash .splash-status{font-size:9px;letter-spacing:.22em;color:#66e5ff;margin:0 0 12px}
+#jarvis-splash .splash-track{width:132px;height:2px;background:#244252;overflow:hidden}
+#jarvis-splash .splash-track i{display:block;width:40%;height:100%;background:#66e5ff;box-shadow:0 0 10px #66e5ff;animation:jarvisSplashLoad 2.4s ease-in-out forwards}
+@keyframes jarvisSplashLoad{to{width:100%}}@keyframes jarvisSplashSpin{to{transform:rotate(360deg)}}@keyframes jarvisSplashOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){#jarvis-splash{animation:none;opacity:0;visibility:hidden}}
+</style><div class="app"><header class="top"><div><div class="brand">J.A.R.V.I.S.</div><div class="subbrand">PERSONAL INTELLIGENCE SYSTEM</div></div><div class="top-right"><i class="dot"></i> INTERFACE ONLINE</div></header><main>
 <section class="screen active" id="home"><div class="hero"><div class="eyebrow">JUST A RATHER VERY INTELLIGENT SYSTEM</div><h1>GOOD DAY</h1><div class="tagline">HOW CAN I ASSIST YOU?</div><div class="core-wrap"><div class="orbit"></div><div class="orbit two"></div><div class="core"><div class="core-letter">J</div></div></div><div class="state"><i class="dot"></i> INTERFACE ONLINE · GEMINI AI CONNECTED</div></div><div class="section-head"><h2>YOUR ASSISTANT</h2><span>APP BUILD 0.1</span></div><div class="glass welcome"><h3 class="welcome-title">At your service.</h3><p>Your JARVIS interface is online. Gemini powers conversations through a secure server connection. Cloud chat history and saved personal memories are available when you sign in. Voice controls, reminders and the JN Global Store workspace are also available.</p></div><div class="section-head"><h2>QUICK ACCESS</h2><span>SELECT A MODULE</span></div><div class="grid"><button class="tile" data-go="chat"><div class="tile-icon">⌁</div><strong>Talk to JARVIS</strong><small>Open your conversation</small></button><button class="tile" data-go="mission-control"><div class="tile-icon">◈</div><strong>Mission Control</strong><small>System status and operations</small></button><button class="tile" data-go="settings"><div class="tile-icon">⚙</div><strong>System settings</strong><small>App information</small></button><button class="tile" data-go="chat"><div class="tile-icon">◉</div><strong>Voice interface</strong><small>Speak and hear spoken replies</small></button></div><div class="install-tip">On iPhone: open in Safari, tap Share, then Add to Home Screen.</div></section>
 <section class="screen" id="chat"><div class="section-head"><h2>JARVIS CONVERSATION</h2><div class="chat-actions"><span>GEMINI AI</span><button type="button" id="export-chat">EXPORT</button><button type="button" id="clear-history">CLEAR HISTORY</button></div></div><div class="glass chatbox"><div class="chat-log" id="log" aria-live="polite"><div class="bubble jarvis"><span class="who">JARVIS · INTERFACE</span>Good day. I'm online and connected to Gemini. How can I assist you?</div></div><form class="compose" id="form"><button class="voice-btn" type="button" id="mic" aria-label="Start voice input" title="Voice input">🎙</button><input id="message" autocomplete="off" placeholder="Message JARVIS…" aria-label="Message JARVIS"><button class="voice-btn" type="button" id="speak-toggle" title="Toggle spoken replies" aria-label="Toggle spoken replies">🔊</button><button class="send" type="submit">SEND</button></form></div><div class="notice" id="chat-sync-status" aria-live="polite">Checking your JARVIS cloud sync status… Do not enter passwords or private information.</div></section>
 <section class="screen" id="mission-control">
