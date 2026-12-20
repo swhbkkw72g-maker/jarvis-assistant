@@ -119,6 +119,61 @@ body{background:radial-gradient(ellipse at 50% 0%,#382513 0%,#17100a 38%,#080706
 #jarvis-splash .splash-track i{display:block;width:40%;height:100%;background:#66e5ff;box-shadow:0 0 10px #66e5ff;animation:jarvisSplashLoad 2.4s ease-in-out forwards}
 @keyframes jarvisSplashLoad{to{width:100%}}@keyframes jarvisSplashSpin{to{transform:rotate(360deg)}}@keyframes jarvisSplashOut{to{opacity:0;visibility:hidden;pointer-events:none}}
 @media(prefers-reduced-motion:reduce){#jarvis-splash{animation:none;opacity:0;visibility:hidden}}
+
+/* JARVIS black-glass dashboard inspired by the supplied reference */
+:root{color-scheme:dark}
+html,body,.app{background:#050505!important;color:#f4f4f4}
+body{background:radial-gradient(ellipse at 50% -10%,#191919 0%,#080808 48%,#030303 100%)!important}
+.top{background:#050505!important;border-bottom:1px solid #242424}
+.top .brand{color:#e8bd70!important}.top .subbrand,.top-right{color:#999!important}
+.screen{background:transparent}
+.siri-home{background:transparent!important}
+.siri-brand{color:#e8bd70!important}
+.siri-orb{filter:saturate(.85);box-shadow:0 0 38px #d39a4b33}
+.siri-greeting,.siri-prompt{color:#f3f3f3!important}
+.glass,.chatbox,.mc-panel,.mc-stat,.tile,.tool-panel{background:#171717!important;border:1px solid #292929!important;box-shadow:0 8px 28px #0005!important}
+.bubble.jarvis{background:#191919!important;border-color:#353535!important;color:#f4f4f4!important}
+.bubble.user{background:#302719!important;border-color:#80613b!important;color:#fff!important}
+.bubble .who{color:#e8bd70!important}
+.compose{background:#1a1a1a!important;border:1px solid #333!important}
+.compose textarea{color:#fff!important}.compose textarea::placeholder{color:#888!important}
+.compose .send,.siri-compose button{background:#e8bd70!important;color:#17100a!important;border:0!important}
+.nav{background:linear-gradient(180deg,#05050500,#050505ee 18%,#050505)!important}
+.nav-inner{background:#161616ee!important;border:1px solid #303030!important;box-shadow:0 8px 30px #0009}
+.nav button{color:#888!important}.nav button.active{background:#292929!important;color:#f4f4f4!important}
+.nav button span{font-size:19px}
+.more-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 18px}
+.more-head h2{font-size:18px;font-weight:600;margin:0}
+.round-control{width:42px;height:42px;border:1px solid #333;border-radius:50%;background:#1b1b1b;color:#f4f4f4;font-size:18px}
+.more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.more-card{min-height:112px;text-align:left;border:1px solid #292929;border-radius:24px;background:linear-gradient(145deg,#202020,#171717);padding:18px;color:#f4f4f4;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.more-card:active{transform:scale(.98)}
+.more-card .more-icon{font-size:23px;line-height:1;color:#e8bd70}
+.more-card strong{font-size:15px;font-weight:550}
+.more-card small{font-size:11px;color:#929292;line-height:1.4}
+.more-hint{text-align:center;color:#777;font-size:11px;margin:20px 0}
+.more-search{height:44px;border:1px solid #303030;background:#1b1b1b;border-radius:24px;display:flex;align-items:center;padding:0 14px;gap:10px;margin:20px 0 8px}
+.more-search input{background:transparent;border:0;outline:0;color:white;width:100%;font:inherit;text-align:center}
+.more-search input::placeholder{color:#888}
+.drawer-backdrop{position:fixed;inset:0;background:#0009;z-index:90;display:none}
+.drawer-backdrop.open{display:block}
+.jarvis-drawer{position:fixed;z-index:91;top:0;bottom:0;left:0;width:min(84vw,340px);background:rgba(18,18,18,.97);border-right:1px solid #303030;transform:translateX(-105%);transition:transform .24s ease;padding:26px 18px 22px;display:flex;flex-direction:column;gap:16px;overflow:auto;backdrop-filter:blur(20px)}
+.jarvis-drawer.open{transform:translateX(0)}
+.drawer-brand{font-size:17px;letter-spacing:.2em;color:#e8bd70;margin:8px 0 12px}
+.drawer-link{border:0;background:transparent;color:#eee;text-align:left;padding:10px 8px;border-radius:12px;font-size:14px;display:flex;align-items:center;gap:13px}
+.drawer-link:active,.drawer-link:hover{background:#262626}
+.drawer-label{font-size:11px;color:#888;margin:12px 8px 2px}
+.drawer-chats{display:grid;gap:3px;overflow:auto}
+.drawer-chat{border:0;background:transparent;color:#c8c8c8;text-align:left;padding:9px 8px;border-radius:10px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer-chat:active{background:#292929}
+.drawer-footer{display:flex;gap:8px;margin-top:auto}
+.drawer-footer button{flex:1;border:1px solid #333;background:#222;color:#eee;border-radius:22px;padding:11px}
+.more-detail{margin-top:16px;border:1px solid #303030;background:#171717;border-radius:20px;padding:16px;display:none}
+.more-detail.open{display:block}
+.more-detail h3{font-size:14px;color:#e8bd70;margin:0 0 8px}
+.more-detail p{font-size:12px;color:#aaa;line-height:1.5;margin:0}
+@media(max-width:420px){.more-card{min-height:105px;padding:16px;border-radius:21px}.more-grid{gap:11px}}
+
 </style><div class="app"><header class="top"><div><div class="brand">J.A.R.V.I.S.</div><div class="subbrand">PERSONAL INTELLIGENCE SYSTEM</div></div><div class="top-right"><i class="dot"></i> INTERFACE ONLINE</div></header><main>
 <section class="screen active" id="home">
 <div class="siri-home">
@@ -176,13 +231,51 @@ body{background:radial-gradient(ellipse at 50% 0%,#382513 0%,#17100a 38%,#080706
  <p class="mc-note">Mission Control is an overview, not a claim that every fictional JARVIS capability is already connected.</p>
 </section>
 <section class="screen" id="workspace"><div class="section-head"><h2>JARVIS WORKSPACE</h2><span>LOCAL TOOLS</span></div><div class="glass tool-panel"><h3>JN GLOBAL STORE · OVERVIEW</h3><div class="tool-grid"><div class="tool-stat"><small>STOCK ITEMS</small><strong id="stock-count">0</strong></div><div class="tool-stat"><small>UNITS IN STOCK</small><strong id="stock-units">0</strong></div><div class="tool-stat"><small>SALES RECORDED</small><strong id="sales-total">K0.00</strong></div><div class="tool-stat"><small>NET ESTIMATE*</small><strong id="profit-total">K0.00</strong></div></div><p class="tool-note">*Estimated net result: gross profit from recorded sales minus recorded expenses. Data is saved in this browser only.</p></div><div class="glass tool-panel"><h3>ADD / UPDATE STOCK</h3><div class="tool-field"><label for="stock-name">Product name</label><input id="stock-name" maxlength="60" placeholder="e.g. iPhone 13 case"></div><div class="tool-grid"><div class="tool-field"><label for="stock-qty">Quantity</label><input id="stock-qty" type="number" min="0" step="1" placeholder="10"></div><div class="tool-field"><label for="stock-cost">Unit cost (K)</label><input id="stock-cost" type="number" min="0" step="0.01" placeholder="100"></div></div><button class="tool-action" id="stock-save" type="button">SAVE STOCK</button><div class="tool-list" id="stock-list"></div></div><div class="glass tool-panel"><h3>RECORD A SALE</h3><div class="tool-field"><label for="sale-product">Product</label><select id="sale-product"><option value="">Select stock item</option></select></div><div class="tool-grid"><div class="tool-field"><label for="sale-qty">Quantity sold</label><input id="sale-qty" type="number" min="1" step="1" value="1"></div><div class="tool-field"><label for="sale-price">Unit selling price (K)</label><input id="sale-price" type="number" min="0" step="0.01" placeholder="250"></div></div><button class="tool-action" id="sale-save" type="button">RECORD SALE</button><p class="tool-note" id="sale-status" aria-live="polite"></p></div><div class="glass tool-panel"><h3>RECORD EXPENSE</h3><div class="tool-grid"><div class="tool-field"><label for="expense-name">Description</label><input id="expense-name" maxlength="60" placeholder="Transport / packaging"></div><div class="tool-field"><label for="expense-amount">Amount (K)</label><input id="expense-amount" type="number" min="0" step="0.01" placeholder="50"></div></div><button class="tool-action secondary" id="expense-save" type="button">ADD EXPENSE</button><div class="tool-stat" style="margin-top:10px"><small>RECORDED EXPENSES</small><strong id="expense-total">K0.00</strong></div></div><div class="glass tool-panel"><h3>REMINDERS</h3><div class="tool-field"><label for="reminder-text">What should JARVIS remind you?</label><input id="reminder-text" maxlength="120" placeholder="Call supplier"></div><div class="tool-field"><label for="reminder-time">Date and time</label><input id="reminder-time" type="datetime-local"></div><button class="tool-action" id="reminder-save" type="button">SAVE REMINDER</button><div class="tool-list" id="reminder-list"></div><p class="tool-note">Reminders are stored on this device. Alerts are most reliable while this page is open; background delivery is not guaranteed by the browser.</p></div><div class="glass tool-panel"><h3>VOICE SYSTEM</h3><p class="tool-note" id="voice-status">Voice input depends on browser support. Spoken replies can be enabled in Chat.</p><button class="tool-action secondary" type="button" id="voice-test">TEST SPOKEN VOICE</button></div></section>
+<section class="screen" id="more">
+ <div class="more-head"><button class="round-control" id="drawer-open" type="button" aria-label="Open menu">☰</button><h2>Explore JARVIS</h2><button class="round-control" type="button" data-go="settings" aria-label="Settings">⚙</button></div>
+ <div class="more-grid">
+  <button class="more-card" type="button" data-more="library"><span class="more-icon">▣</span><strong>Library</strong><small>Saved memories and resources</small></button>
+  <button class="more-card" type="button" data-go="workspace"><span class="more-icon">▰</span><strong>Projects</strong><small>JN Store and active workspaces</small></button>
+  <button class="more-card" type="button" data-go="workspace"><span class="more-icon">▦</span><strong>Scheduled</strong><small>Reminders and upcoming tasks</small></button>
+  <button class="more-card" type="button" data-more="remote"><span class="more-icon">⌁</span><strong>Remote</strong><small>Authorised device connections</small></button>
+  <button class="more-card" type="button" data-more="plugins"><span class="more-icon">⟳</span><strong>Plugins</strong><small>Tools and connected services</small></button>
+  <button class="more-card" type="button" data-go="settings"><span class="more-icon">☷</span><strong>Customize</strong><small>Memory, voice and personality</small></button>
+ </div>
+ <p class="more-hint">Your JARVIS workspace · Tools appear here as they become available</p>
+ <div class="more-detail" id="more-detail"><h3 id="more-detail-title">JARVIS</h3><p id="more-detail-copy"></p></div>
+ <label class="more-search"><span>⌕</span><input id="more-search-input" placeholder="Search JARVIS" aria-label="Search JARVIS"></label>
+</section>
 <section class="screen" id="settings"><div class="section-head"><h2>SYSTEM SETTINGS</h2><span>BUILD 0.1</span></div><div class="glass welcome"><h3 class="welcome-title">J.A.R.V.I.S.</h3><p>Personal AI interface · JARVIS project</p></div><div class="glass rowcard"><div><strong>System status</strong><p>App interface is running</p></div><span class="pill">ONLINE</span></div><div class="glass rowcard"><div><strong>AI connection</strong><p>Gemini connection runs securely on the server</p></div><span class="pill">SERVER-SIDE</span></div><div class="glass rowcard"><div><strong>Install on iPhone</strong><p>Safari Share → Add to Home Screen</p></div><span class="pill">AVAILABLE</span></div><div class="glass tool-panel"><h3>JARVIS CLOUD ACCOUNT</h3><p class="tool-note">Sign in with the same account on your iPhone and laptop to synchronise your conversation history.</p><div class="tool-field"><label for="jarvis-email">Email address</label><input id="jarvis-email" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="tool-field"><label for="jarvis-password">Password</label><input id="jarvis-password" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div><div class="tool-grid"><button class="tool-action" id="jarvis-signin" type="button">SIGN IN</button><button class="tool-action secondary" id="jarvis-signup" type="button">CREATE ACCOUNT</button></div><div class="tool-entry" style="margin-top:10px"><span id="jarvis-account-status">Cloud account not connected</span><button id="jarvis-signout" type="button" hidden>SIGN OUT</button></div><p class="tool-note" id="jarvis-auth-message" aria-live="polite">Your chat stays on this device until you sign in.</p></div><div class="glass tool-panel"><h3>JARVIS LONG-TERM MEMORY</h3><p class="tool-note">Save useful facts, preferences and project details. These memories are private to your signed-in account and can be reviewed or deleted here.</p><div class="tool-field"><label for="memory-content">Memory</label><input id="memory-content" maxlength="500" placeholder="e.g. I prefer concise voice responses"></div><div class="tool-grid"><div class="tool-field"><label for="memory-category">Category</label><select id="memory-category"><option value="general">General</option><option value="preference">Preference</option><option value="business">Business</option><option value="project">Project</option><option value="summary">Summary</option></select></div><button class="tool-action" id="memory-save" type="button">SAVE MEMORY</button></div><p class="tool-note" id="memory-status" aria-live="polite">Sign in to use cloud memory.</p><div class="tool-list" id="memory-list"></div><button class="tool-action secondary" id="export-data" type="button">EXPORT MY JARVIS DATA</button><p class="tool-note">Creates a JSON backup of your chat, saved memories, and this device’s JN Global Store and reminders. The file stays on your device.</p></div><div class="notice">Your Gemini API key stays on the JARVIS server. Never paste API keys or passwords into chat.</div></section>
-</main></div><nav class="nav" aria-label="Main navigation"><div class="nav-inner"><button class="active" data-tab="home"><span>⌂</span>HOME</button><button data-tab="chat"><span>◌</span>CHAT</button><button data-tab="mission-control"><span>◈</span>MISSION</button><button data-tab="settings"><span>⚙</span>SETTINGS</button></div></nav>
+</main></div><nav class="nav" aria-label="Main navigation"><div class="nav-inner"><button class="active" data-tab="home"><span>⌂</span></button><button data-tab="chat"><span>◌</span></button><button data-tab="mission-control"><span>◈</span></button><button data-tab="more"><span>⠿</span></button></div></nav>
+<div class="drawer-backdrop" id="drawer-backdrop"></div><aside class="jarvis-drawer" id="jarvis-drawer" aria-label="JARVIS menu">
+ <div class="drawer-brand">J.A.R.V.I.S.</div>
+ <button class="drawer-link" data-go="home">⌂ <span>Home</span></button>
+ <button class="drawer-link" data-go="mission-control">✧ <span>Mission Control</span></button>
+ <button class="drawer-link" data-go="more">▦ <span>Explore tools</span></button>
+ <div class="drawer-label">PINNED</div>
+ <button class="drawer-link" data-go="workspace">▰ <span>JN Global Store</span></button>
+ <button class="drawer-link" data-go="settings">◈ <span>Memory & settings</span></button>
+ <div class="drawer-label">RECENT CHATS</div><div class="drawer-chats" id="drawer-chats"><span class="drawer-label">Your recent conversations will appear here.</span></div>
+ <div class="drawer-footer"><button id="drawer-new-chat" type="button">＋ New chat</button><button id="drawer-close" type="button">Close</button></div>
+</aside>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
 <script>
 const screens=[...document.querySelectorAll('.screen')],nav=[...document.querySelectorAll('[data-tab]')];
 function go(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));nav.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});}
 nav.forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+
+/* Reference-inspired navigation, library/tools panels and conversation drawer */
+const jarvisDrawer=document.getElementById('jarvis-drawer'),drawerBackdrop=document.getElementById('drawer-backdrop');
+function closeJarvisDrawer(){jarvisDrawer.classList.remove('open');drawerBackdrop.classList.remove('open');}
+document.getElementById('drawer-open').addEventListener('click',()=>{jarvisDrawer.classList.add('open');drawerBackdrop.classList.add('open');renderDrawerChats();});
+document.getElementById('drawer-close').addEventListener('click',closeJarvisDrawer);
+drawerBackdrop.addEventListener('click',closeJarvisDrawer);
+document.getElementById('drawer-new-chat').addEventListener('click',()=>{closeJarvisDrawer();go('chat');document.getElementById('new-chat').click();});
+function renderDrawerChats(){const box=document.getElementById('drawer-chats');if(!box)return;box.replaceChildren();let archives=[];try{archives=JSON.parse(localStorage.getItem('jarvis.chat.archives.v1')||'[]');}catch(_){}if(!archives.length){const p=document.createElement('span');p.className='drawer-label';p.textContent='No archived chats yet';box.append(p);return;}archives.slice(0,20).forEach((item,i)=>{const b=document.createElement('button');b.className='drawer-chat';b.type='button';b.textContent=item.title||('Conversation '+(i+1));b.addEventListener('click',()=>{closeJarvisDrawer();go('chat');const saved=Array.isArray(item.messages)?item.messages:[];conversation.splice(0,conversation.length,...saved);try{localStorage.setItem(HISTORY_KEY,JSON.stringify(conversation));}catch(_){}renderConversation();});box.append(b);});}
+document.querySelectorAll('[data-more]').forEach(button=>button.addEventListener('click',()=>{const panel=document.getElementById('more-detail'),title=document.getElementById('more-detail-title'),copy=document.getElementById('more-detail-copy');const type=button.dataset.more;title.textContent=type==='library'?'Library':'Remote access';copy.textContent=type==='library'?'Your saved JARVIS memories are available in Customize → Memory. A full searchable file library can be connected as a future module.':'Remote device control is not connected yet. This space is reserved for devices you own or are authorised to manage; no device access is active.';panel.classList.add('open');}));
+document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>{closeJarvisDrawer();}));
+document.getElementById('more-search-input').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.target.value.trim().toLowerCase();if(!q)return;if(q.includes('chat')||q.includes('conversation'))go('chat');else if(q.includes('store')||q.includes('project')||q.includes('sale'))go('workspace');else if(q.includes('memory')||q.includes('setting')||q.includes('voice'))go('settings');else if(q.includes('mission')||q.includes('status'))go('mission-control');}});
+
 /* Siri-style home controls: text and voice route through the existing Gemini chat. */
 function setHomeGreeting(){const h=new Date().getHours();const n=document.getElementById('home-greeting');if(n)n.textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Mr James.';}
 setHomeGreeting();
