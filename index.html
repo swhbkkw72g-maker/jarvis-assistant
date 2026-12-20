@@ -264,6 +264,24 @@ body{background:radial-gradient(ellipse at 50% -10%,#191919 0%,#080808 48%,#0303
   <button class="more-card" type="button" data-more="sites"><span class="more-icon">◎</span><strong>Sites</strong><small>Web research and shortcuts</small></button>
   <button class="more-card" type="button" data-go="settings"><span class="more-icon">☷</span><strong>Customize</strong><small>Memory, voice and personality</small></button>
  </div>
+ <div class="glass tool-panel" id="build-check-panel">
+  <h3>VERSION &amp; TEST CHECKLIST</h3>
+  <div class="mc-line"><b>Current build</b><span>Dashboard v1.0 · informal build label</span></div>
+  <div class="mc-line"><b>Build channel</b><span>app-shell-v1</span></div>
+  <p class="tool-note">Use this checklist to test the app on your phone. Tick each item only after you have personally confirmed it works.</p>
+  <div class="tool-list" id="build-checklist">
+   <label class="tool-entry"><span>Home opens to the JARVIS chat and voice screen</span><input type="checkbox" data-build-check="home"></label>
+   <label class="tool-entry"><span>Message box accepts text and sends a message</span><input type="checkbox" data-build-check="chat"></label>
+   <label class="tool-entry"><span>JARVIS returns a complete AI response</span><input type="checkbox" data-build-check="response"></label>
+   <label class="tool-entry"><span>Microphone starts voice input</span><input type="checkbox" data-build-check="mic"></label>
+   <label class="tool-entry"><span>Spoken replies can be heard</span><input type="checkbox" data-build-check="voice"></label>
+   <label class="tool-entry"><span>Conversation history saves and reopens</span><input type="checkbox" data-build-check="history"></label>
+   <label class="tool-entry"><span>Four-dot button opens the dashboard</span><input type="checkbox" data-build-check="dashboard"></label>
+   <label class="tool-entry"><span>All ten dashboard sections appear</span><input type="checkbox" data-build-check="tiles"></label>
+  </div>
+  <p class="tool-note" id="build-check-progress" aria-live="polite">0 of 8 checks completed on this device.</p>
+  <button class="tool-action secondary" type="button" id="build-check-reset">RESET CHECKLIST</button>
+ </div>
  <p class="more-hint">Your JARVIS workspace · Tools appear here as they become available</p>
  <div class="more-detail" id="more-detail"><h3 id="more-detail-title">JARVIS</h3><p id="more-detail-copy"></p></div>
  <label class="more-search"><span>⌕</span><input id="more-search-input" placeholder="Search JARVIS" aria-label="Search JARVIS"></label>
@@ -295,6 +313,27 @@ document.getElementById('drawer-close').addEventListener('click',closeJarvisDraw
 drawerBackdrop.addEventListener('click',closeJarvisDrawer);
 document.getElementById('drawer-new-chat').addEventListener('click',()=>{closeJarvisDrawer();go('chat');document.getElementById('new-chat').click();});
 function renderDrawerChats(){const box=document.getElementById('drawer-chats');if(!box)return;box.replaceChildren();let archives=[];try{archives=JSON.parse(localStorage.getItem('jarvis.chat.archives.v1')||'[]');}catch(_){}if(!archives.length){const p=document.createElement('span');p.className='drawer-label';p.textContent='No archived chats yet';box.append(p);return;}archives.slice(0,20).forEach((item,i)=>{const b=document.createElement('button');b.className='drawer-chat';b.type='button';b.textContent=item.title||('Conversation '+(i+1));b.addEventListener('click',()=>{closeJarvisDrawer();go('chat');const saved=Array.isArray(item.messages)?item.messages:[];conversation.splice(0,conversation.length,...saved);try{localStorage.setItem(HISTORY_KEY,JSON.stringify(conversation));}catch(_){}renderConversation();});box.append(b);});}
+const buildCheckKey='jarvis.build-checklist.v1';
+const buildChecks=[...document.querySelectorAll('[data-build-check]')];
+function renderBuildChecks(){
+ let saved={};try{saved=JSON.parse(localStorage.getItem(buildCheckKey)||'{}')||{};}catch(_){}
+ let count=0;
+ buildChecks.forEach(box=>{box.checked=saved[box.dataset.buildCheck]===true;if(box.checked)count++;});
+ const progress=document.getElementById('build-check-progress');
+ if(progress)progress.textContent=count+' of '+buildChecks.length+' checks completed on this device.';
+}
+buildChecks.forEach(box=>box.addEventListener('change',()=>{
+ let saved={};try{saved=JSON.parse(localStorage.getItem(buildCheckKey)||'{}')||{};}catch(_){}
+ saved[box.dataset.buildCheck]=box.checked;
+ try{localStorage.setItem(buildCheckKey,JSON.stringify(saved));}catch(_){}
+ renderBuildChecks();
+}));
+document.getElementById('build-check-reset').addEventListener('click',()=>{
+ try{localStorage.removeItem(buildCheckKey);}catch(_){}
+ renderBuildChecks();
+});
+renderBuildChecks();
+
 const moreInfo={
 library:['Library','Your saved JARVIS memories are managed in Customize → Memory. A searchable document library can be added as a connected service.'],
 images:['Images','This is the JARVIS image workspace. Image creation is not connected inside this app yet; the section is reserved for a future image-generation integration.'],
