@@ -90,7 +90,18 @@ let supabaseSession=null,supabaseUser=null;
 let jarvisMemories=[];
 function loadConversation(){try{const saved=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');if(!Array.isArray(saved))return [];return saved.filter(item=>item&&['user','assistant'].includes(item.role)&&typeof item.content==='string').slice(-100).map(item=>({...item,id:item.id||crypto.randomUUID()}));}catch(_){return [];}}
 const conversation=loadConversation();
-function saveConversation(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(conversation.slice(-100)));}catch(error){console.warn('JARVIS could not save local chat history',error);}if(supabaseClient&&supabaseUser&&conversation.length){const rows=conversation.slice(-100).map(item=>({user_id:supabaseUser.id,client_id:item.id,role:item.role,content:item.content}));supabaseClient.from('jarvis_chat_messages').upsert(rows,{onConflict:'user_id,client_id'}).then(({error})=>{if(error)console.warn('JARVIS cloud history sync failed',error.message);});}}
+function saveConversation(){
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(conversation.slice(-100)));}catch(error){console.warn('JARVIS could not save local chat history',error);}
+ const status=document.getElementById('chat-sync-status');
+ if(!supabaseClient||!supabaseUser){if(status)status.textContent='Saved on this device. Sign in to sync across devices.';return;}
+ if(!conversation.length)return;
+ if(status)status.textContent='Saving conversation securely to your JARVIS cloud account…';
+ const rows=conversation.slice(-100).map(item=>({user_id:supabaseUser.id,client_id:item.id,role:item.role,content:item.content}));
+ return supabaseClient.from('jarvis_chat_messages').upsert(rows,{onConflict:'user_id,client_id'}).then(({error})=>{
+  if(error){console.warn('JARVIS cloud history sync failed',error.message);if(status)status.textContent='Saved on this device; cloud sync needs attention: '+error.message;}
+  else if(status)status.textContent='Cloud sync complete. Your conversation is saved to your JARVIS account.';
+ });
+}
 function addBubble(role,text,label){const log=document.getElementById('log'),bubble=document.createElement('div');bubble.className='bubble '+(role==='user'?'user':'jarvis');if(label){const who=document.createElement('span');who.className='who';who.textContent=label;bubble.appendChild(who);}bubble.appendChild(document.createTextNode(text));log.appendChild(bubble);log.scrollTop=log.scrollHeight;return bubble;}
 function renderConversation(){const log=document.getElementById('log');log.replaceChildren();if(!conversation.length){addBubble('assistant',"Good day. I'm online and connected to Gemini. How can I assist you?",'JARVIS · INTERFACE');return;}conversation.forEach(item=>addBubble(item.role,item.content,item.role==='user'?'YOU':'JARVIS'));}
 renderConversation();
