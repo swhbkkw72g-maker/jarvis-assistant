@@ -266,6 +266,16 @@ input.addEventListener('keydown', function(event) {
     send();
   }
 });
+
+window.addEventListener('error', function(event) {
+  if (window.posthog && event.error) posthog.captureException(event.error);
+});
+
+window.addEventListener('unhandledrejection', function(event) {
+  if (window.posthog && event.reason instanceof Error) {
+    posthog.captureException(event.reason);
+  }
+});
 </script>
 
 </body>
