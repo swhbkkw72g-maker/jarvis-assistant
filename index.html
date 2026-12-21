@@ -167,6 +167,18 @@ button:active {
   line-height: 1.5;
 }
 </style>
+<!-- PostHog monitoring: anonymous product events only; message text and session replay are not collected. -->
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;void 0!==a?u=e[a]=[]:a="posthog";u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture identify alias people.set people.set_once people.unset people.increment people.append people.union people.track_charge people.clear_charges people.delete_user group setPersonProperties setPersonPropertiesForFlags resetGroups setGroupPropertiesForFlags resetSessionId startSessionRecording stopSessionRecording sessionRecordingStarted captureException".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init("phc_uDjVsa8aH4QBxNYddtjh3z5dcn8oZ46qLG3h6AC2ncjD", {
+  api_host: "https://us.i.posthog.com",
+  autocapture: false,
+  capture_pageview: true,
+  capture_pageleave: true,
+  disable_session_recording: true,
+  person_profiles: "identified_only"
+});
+</script>
 </head>
 
 <body>
@@ -238,6 +250,9 @@ function send() {
   add('YOU', value);
   input.value = '';
 
+  // Track the action only; never send the message text to analytics.
+  if (window.posthog) posthog.capture('jarvis_message_submitted');
+
   add(
     'JARVIS',
     'I received your message. My real AI brain has not been connected yet.'
@@ -249,6 +264,16 @@ sendButton.addEventListener('click', send);
 input.addEventListener('keydown', function(event) {
   if (event.key === 'Enter') {
     send();
+  }
+});
+
+window.addEventListener('error', function(event) {
+  if (window.posthog && event.error) posthog.captureException(event.error);
+});
+
+window.addEventListener('unhandledrejection', function(event) {
+  if (window.posthog && event.reason instanceof Error) {
+    posthog.captureException(event.reason);
   }
 });
 </script>
