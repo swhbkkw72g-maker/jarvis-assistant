@@ -47,6 +47,16 @@ function sendEvent(res, payload) {
 }
 
 module.exports = async function handler(req, res) {
+  const requestId = Math.random().toString(36).slice(2, 10);
+  if (req.method === "POST") {
+    console.info("JARVIS chat endpoint entered", {
+      requestId,
+      vercelRequestId: req.headers["x-vercel-id"] || null,
+      contentLength: req.headers["content-length"] || null,
+      originPresent: Boolean(req.headers.origin)
+    });
+  }
+
   if (req.method === "GET") {
     return reply(res, 200, {
       ok: true,
@@ -112,7 +122,6 @@ module.exports = async function handler(req, res) {
     return reply(res, 413, { error: "This conversation is too long. Start a new chat and try again." });
   }
 
-  const requestId = Math.random().toString(36).slice(2, 10);
   const requestStartedAt = Date.now();
   console.info("JARVIS chat request started", { requestId, messageCount: safeMessages.length, memoryCount: memories.length });
 
@@ -189,7 +198,7 @@ module.exports = async function handler(req, res) {
       lastError: lastError && lastError.name ? lastError.name : undefined
     });
     return reply(res, 503, {
-      error: "JARVIS could not reach Gemini after several attempts. Your message is still here; please try again shortly."
+      error: "JARVIS could not reach Gemini within the request time limit. Your message is still here; please try again shortly."
     }, { "Retry-After": "5" });
   }
 
