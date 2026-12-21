@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,7 +13,11 @@
   --cyan: #55dfff;
   --muted: #91a6b5;
 }
-* { box-sizing: border-box; }
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -22,6 +27,7 @@ body {
   display: flex;
   justify-content: center;
 }
+
 main {
   width: min(100%, 720px);
   padding: 34px 20px 28px;
@@ -30,31 +36,137 @@ main {
   align-items: center;
   min-height: 100vh;
 }
-header { text-align: center; letter-spacing: .22em; color: var(--cyan); font-size: 13px; }
-h1 { font-size: 32px; letter-spacing: .16em; margin: 8px 0 4px; font-weight: 500; }
-.sub { color: var(--muted); font-size: 13px; letter-spacing: .12em; }
+
+header {
+  text-align: center;
+  letter-spacing: .22em;
+  color: var(--cyan);
+  font-size: 13px;
+}
+
+h1 {
+  font-size: 32px;
+  letter-spacing: .16em;
+  margin: 8px 0 4px;
+  font-weight: 500;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: .12em;
+}
+
 .orb {
-  width: 174px; height: 174px; border-radius: 50%; margin: 54px auto 28px;
-  border: 1px solid #55dfff88; box-shadow: 0 0 22px #36cfff55, inset 0 0 28px #36cfff33;
-  display: grid; place-items: center;
+  width: 174px;
+  height: 174px;
+  border-radius: 50%;
+  margin: 54px auto 28px;
+  border: 1px solid #55dfff88;
+  box-shadow: 0 0 22px #36cfff55, inset 0 0 28px #36cfff33;
+  display: grid;
+  place-items: center;
   background: radial-gradient(circle, #1d7890 0, #0b2c3b 38%, #06111b 70%);
   position: relative;
 }
-.orb:before, .orb:after { content: ""; position: absolute; border: 1px solid #55dfff66; border-radius: 50%; inset: -13px; }
-.orb:after { inset: -25px; border-style: dashed; opacity: .55; }
-.core { font-size: 39px; color: #c7f7ff; text-shadow: 0 0 18px var(--cyan); }
-.status { color: var(--cyan); font-size: 12px; letter-spacing: .18em; margin-bottom: 26px; }
-.panel { width: 100%; border: 1px solid #315366; background: #07121bd9; border-radius: 18px; padding: 16px; min-height: 150px; }
-#log { height: 190px; overflow: auto; color: #d8e9f2; font-size: 14px; line-height: 1.5; }
-.msg { margin: 0 0 12px; }
-.who { color: var(--cyan); font-size: 11px; letter-spacing: .12em; display: block; margin-bottom: 3px; }
-.controls { display: flex; gap: 9px; margin-top: 14px; }
-input { min-width: 0; flex: 1; background: #03090e; border: 1px solid #315366; border-radius: 12px; padding: 14px; color: white; font-size: 16px; outline: none; }
-button { border: 1px solid #55dfff88; border-radius: 12px; background: #103344; color: #eafaff; padding: 0 16px; font-size: 14px; cursor: pointer; }
-button:active { background: #1b5870; }
-.hint { color: #8198a7; font-size: 12px; text-align: center; margin-top: 18px; line-height: 1.5; }
-</style>
 
+.orb:before,
+.orb:after {
+  content: "";
+  position: absolute;
+  border: 1px solid #55dfff66;
+  border-radius: 50%;
+  inset: -13px;
+}
+
+.orb:after {
+  inset: -25px;
+  border-style: dashed;
+  opacity: .55;
+}
+
+.core {
+  font-size: 39px;
+  color: #c7f7ff;
+  text-shadow: 0 0 18px var(--cyan);
+}
+
+.status {
+  color: var(--cyan);
+  font-size: 12px;
+  letter-spacing: .18em;
+  margin-bottom: 26px;
+}
+
+.panel {
+  width: 100%;
+  border: 1px solid #315366;
+  background: #07121bd9;
+  border-radius: 18px;
+  padding: 16px;
+  min-height: 150px;
+}
+
+#log {
+  height: 190px;
+  overflow: auto;
+  color: #d8e9f2;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.msg {
+  margin: 0 0 12px;
+}
+
+.who {
+  color: var(--cyan);
+  font-size: 11px;
+  letter-spacing: .12em;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.controls {
+  display: flex;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  background: #03090e;
+  border: 1px solid #315366;
+  border-radius: 12px;
+  padding: 14px;
+  color: white;
+  font-size: 16px;
+  outline: none;
+}
+
+button {
+  border: 1px solid #55dfff88;
+  border-radius: 12px;
+  background: #103344;
+  color: #eafaff;
+  padding: 0 16px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:active {
+  background: #1b5870;
+}
+
+.hint {
+  color: #8198a7;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 18px;
+  line-height: 1.5;
+}
+</style>
 <!-- PostHog monitoring: anonymous product events only; message text and session replay are not collected. -->
 <script>
 !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;void 0!==a?u=e[a]=[]:a="posthog";u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture identify alias people.set people.set_once people.unset people.increment people.append people.union people.track_charge people.clear_charges people.delete_user group setPersonProperties setPersonPropertiesForFlags resetGroups setGroupPropertiesForFlags resetSessionId startSessionRecording stopSessionRecording sessionRecordingStarted captureException".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
@@ -71,21 +183,43 @@ posthog.init("phc_uDjVsa8aH4QBxNYddtjh3z5dcn8oZ46qLG3h6AC2ncjD", {
 
 <body>
 <main>
+
 <header>PERSONAL AI SYSTEM</header>
+
 <h1>J.A.R.V.I.S.</h1>
-<div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
-<div class="orb"><div class="core">J</div></div>
-<div class="status" id="status">SYSTEM ONLINE · PROTOTYPE MODE</div>
-<section class="panel">
-<div id="log" aria-live="polite">
-<p class="msg"><span class="who">JARVIS</span>Good day. I'm online. This is an early interface prototype; my full AI connection is not set up yet.</p>
+
+<div class="sub">
+JUST A RATHER VERY INTELLIGENT SYSTEM
 </div>
+
+<div class="orb">
+  <div class="core">J</div>
+</div>
+
+<div class="status" id="status">
+SYSTEM ONLINE · PROTOTYPE MODE
+</div>
+
+<section class="panel">
+
+<div id="log" aria-live="polite">
+<p class="msg">
+<span class="who">JARVIS</span>
+Good day. I'm online. This is an early interface prototype; my full AI connection is not set up yet.
+</p>
+</div>
+
 <div class="controls">
 <input id="prompt" placeholder="Message JARVIS..." autocomplete="off">
 <button id="send">Send</button>
 </div>
+
 </section>
-<div class="hint">Prototype interface only · AI memory and live assistant features will be added in later stages.</div>
+
+<div class="hint">
+Prototype interface only · AI memory and live assistant features will be added in later stages.
+</div>
+
 </main>
 
 <script>
@@ -96,28 +230,43 @@ const sendButton = document.getElementById('send');
 function add(who, text) {
   const p = document.createElement('p');
   p.className = 'msg';
+
   const s = document.createElement('span');
   s.className = 'who';
   s.textContent = who;
+
   p.appendChild(s);
   p.appendChild(document.createTextNode(text));
+
   log.appendChild(p);
   log.scrollTop = log.scrollHeight;
 }
 
 function send() {
   const value = input.value.trim();
+
   if (!value) return;
+
   add('YOU', value);
   input.value = '';
+
+  // Track the action only; never send the message text to analytics.
   if (window.posthog) posthog.capture('jarvis_message_submitted');
-  add('JARVIS', 'I received your message. My real AI brain has not been connected yet.');
+
+  add(
+    'JARVIS',
+    'I received your message. My real AI brain has not been connected yet.'
+  );
 }
 
 sendButton.addEventListener('click', send);
+
 input.addEventListener('keydown', function(event) {
-  if (event.key === 'Enter') send();
+  if (event.key === 'Enter') {
+    send();
+  }
 });
 </script>
+
 </body>
 </html>
