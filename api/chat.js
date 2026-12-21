@@ -1,7 +1,7 @@
 const MODEL = "gemini-3.5-flash-lite";
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
-const REQUEST_TIMEOUT_MS = 45000;
-const MAX_ATTEMPTS = 3;
+const REQUEST_TIMEOUT_MS = 20000;
+const MAX_ATTEMPTS = 1;
 
 const SYSTEM_INSTRUCTION = [
   "You are JARVIS, the user's personal AI assistant.",
@@ -112,6 +112,10 @@ module.exports = async function handler(req, res) {
     return reply(res, 413, { error: "This conversation is too long. Start a new chat and try again." });
   }
 
+  const requestId = Math.random().toString(36).slice(2, 10);
+  const requestStartedAt = Date.now();
+  console.info("JARVIS chat request started", { requestId, messageCount: safeMessages.length, memoryCount: memories.length });
+
   let upstream;
   let data = {};
   let lastError = null;
@@ -138,6 +142,7 @@ module.exports = async function handler(req, res) {
       });
 
       data = await upstream.json().catch(() => ({}));
+      console.info("JARVIS provider response received", { requestId, status: upstream.status, durationMs: Date.now() - requestStartedAt });
 
       if (upstream.ok) break;
 
@@ -153,6 +158,7 @@ module.exports = async function handler(req, res) {
       lastError = error;
       const timedOut = error && error.name === "TimeoutError";
       console.warn("JARVIS provider connection attempt failed", {
+        requestId,
         error: timedOut ? "timeout" : "network",
         attempt
       });
@@ -176,6 +182,8 @@ module.exports = async function handler(req, res) {
     }
 
     console.error("JARVIS AI provider unavailable after retries", {
+      requestId,
+      durationMs: Date.now() - requestStartedAt,
       status: status || 0,
       providerCode,
       lastError: lastError && lastError.name ? lastError.name : undefined
@@ -186,6 +194,7 @@ module.exports = async function handler(req, res) {
   }
 
   const text = getText(data);
+  console.info("JARVIS model response parsed", { requestId, hasText: Boolean(text), durationMs: Date.now() - requestStartedAt });
   if (!text) {
     console.error("Gemini returned no model text", { model: MODEL });
     return reply(res, 502, { error: "Gemini returned an empty response. Please try again." });
