@@ -1,257 +1,562 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#05090d">
-<title>JARVIS — Personal Assistant</title>
-
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06121d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="JARVIS">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon.svg">
+<title>J.A.R.V.I.S. — Personal AI</title>
 <style>
-:root {
-  color-scheme: dark;
-  --cyan: #55dfff;
-  --muted: #91a6b5;
-}
+:root{color-scheme:dark;--bg:#06111b;--cyan:#66e5ff;--text:#e8f7ff;--muted:#89a5b6;--line:rgba(102,229,255,.18);--safeB:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#12364a 0%,#091b29 36%,#050d15 76%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:760px;min-height:100vh;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px calc(92px + var(--safeB))}
+.top{display:flex;align-items:center;justify-content:space-between}.brand{font-size:12px;letter-spacing:.32em;color:var(--cyan);font-weight:650}.subbrand{font-size:10px;letter-spacing:.2em;color:var(--muted);margin-top:5px}.top-right{display:flex;align-items:center;gap:7px;font-size:10px;color:#9bd9e8;letter-spacing:.12em}.dot{width:7px;height:7px;background:#58e6bb;border-radius:50%;box-shadow:0 0 12px #58e6bb}.screen{display:none}.screen.active{display:block}.hero{text-align:center;padding:34px 0 18px}.eyebrow{font-size:10px;letter-spacing:.28em;color:var(--muted)}h1{font-size:30px;letter-spacing:.24em;font-weight:400;margin:10px 0 3px}.tagline{font-size:10px;color:#9bb7c6;letter-spacing:.23em}.core-wrap{height:245px;display:grid;place-items:center;position:relative}.core{width:174px;height:174px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 46%,#1c829a 0,#10465d 25%,#092638 53%,#071622 72%);border:1px solid #62e4ff99;box-shadow:0 0 32px #24c8ef45,inset 0 0 30px #42d9ff33}.core:before,.core:after{content:"";position:absolute;border:1px solid #63dfff55;border-radius:50%;inset:-13px}.core:after{inset:-26px;border-style:dashed;opacity:.55;animation:spin 32s linear infinite}.core-letter{font-size:58px;font-weight:300;color:#d7fbff;text-shadow:0 0 24px #66e5ff}.orbit{position:absolute;width:218px;height:218px;border:1px solid #42c6ed26;border-radius:50%;transform:rotateX(68deg) rotate(-20deg)}.orbit.two{width:250px;height:250px;transform:rotateX(68deg) rotate(62deg);border-style:dashed}@keyframes spin{to{transform:rotate(360deg)}}
+.state{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#0a2230b8;padding:9px 13px;border-radius:30px;color:var(--cyan);font-size:10px;letter-spacing:.12em}.state .dot{width:6px;height:6px;background:#e8b85b;box-shadow:0 0 9px #e8b85b}.section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 11px}.section-head h2{font-size:11px;font-weight:600;letter-spacing:.2em;color:#b9d6e4;margin:0}.section-head span{font-size:10px;color:var(--muted)}.glass{border:1px solid var(--line);background:linear-gradient(145deg,#0d2230e8,#081722f2);border-radius:19px;box-shadow:0 12px 40px #0003}.welcome{padding:17px}.welcome-title{font-size:15px;margin:0 0 7px}.welcome p{font-size:12px;line-height:1.6;color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:15px;min-height:104px;text-align:left;border-radius:16px;border:1px solid var(--line);background:linear-gradient(145deg,#102b3b,#091a27);cursor:pointer;color:var(--text)}.tile:active,.nav button:active{transform:scale(.98)}.tile-icon{font-size:20px;color:var(--cyan);margin-bottom:12px}.tile strong{display:block;font-size:12px;font-weight:600}.tile small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.chatbox{height:min(48vh,440px);min-height:290px;display:flex;flex-direction:column;padding:14px}.chat-actions{display:flex;align-items:center;gap:8px}.chat-actions button{border:1px solid var(--line);background:#0b2432;color:#9bc8d8;border-radius:10px;padding:7px 10px;font-size:10px}.chat-actions button:disabled{opacity:.45}.chat-log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 1px 12px}.bubble{max-width:88%;font-size:13px;line-height:1.55;padding:11px 13px;border-radius:14px;overflow-wrap:anywhere}.bubble.jarvis{align-self:flex-start;background:#102b3b;border:1px solid #2a7186;color:#dff8ff;border-top-left-radius:4px}.bubble.user{align-self:flex-end;background:#16445a;border:1px solid #2a829e;border-top-right-radius:4px}.bubble .who{display:block;font-size:9px;letter-spacing:.17em;color:var(--cyan);margin-bottom:4px}.compose{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:12px}.compose input{min-width:0;flex:1;background:#06131d;border:1px solid #2b5367;border-radius:12px;padding:13px;color:var(--text);outline:none;font-size:16px}.compose input:focus{border-color:var(--cyan)}.send{border:1px solid #4ccce9;background:#12445a;border-radius:12px;padding:0 17px;font-size:12px;color:#eaffff}.notice{font-size:10px;color:var(--muted);line-height:1.5;text-align:center;padding:10px 6px 0}.rowcard{display:flex;justify-content:space-between;align-items:center;padding:15px;margin-bottom:9px}.rowcard strong{font-size:12px}.rowcard p{margin:5px 0 0;color:var(--muted);font-size:10px}.pill{font-size:9px;letter-spacing:.12em;color:#e9c77c;border:1px solid #927a4255;border-radius:20px;padding:6px 9px}.nav{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:10px 14px calc(10px + var(--safeB));background:linear-gradient(180deg,#06111b00,#06111bee 20%,#06111b);backdrop-filter:blur(16px)}.nav-inner{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:#0b1b28ed;border-radius:18px;padding:6px}.nav button{border:0;background:transparent;color:#7895a6;border-radius:12px;padding:8px 3px;font-size:9px;letter-spacing:.08em;display:flex;flex-direction:column;align-items:center;gap:5px}.nav button span{font-size:18px;line-height:1}.nav button.active{color:var(--cyan);background:#123448}.tool-panel{padding:16px;margin:12px 0}.tool-panel h3{font-size:13px;margin:0 0 12px;color:var(--cyan);letter-spacing:.08em}.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tool-field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.tool-field label{font-size:10px;color:var(--muted)}.tool-field input,.tool-field select{width:100%;min-width:0;background:#06131d;border:1px solid #2b5367;border-radius:10px;padding:11px;color:var(--text);font:inherit;font-size:13px}.tool-action{border:1px solid #4ccce9;background:#12445a;border-radius:10px;padding:10px 13px;color:#eaffff;font-size:11px;cursor:pointer}.tool-action.secondary{background:#0b2432;border-color:var(--line);color:#a8d7e5}.tool-stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:#0a1c29}.tool-stat small{display:block;color:var(--muted);font-size:9px}.tool-stat strong{display:block;margin-top:5px;font-size:17px;color:var(--cyan)}.tool-list{display:grid;gap:7px;margin-top:10px}.tool-entry{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:11px}.tool-entry button{border:0;background:transparent;color:#f0a3a3;font-size:10px}.tool-note{font-size:10px;color:var(--muted);line-height:1.5;margin:10px 0 0}.voice-btn{border:1px solid #2b7186;background:#0b2432;color:var(--cyan);border-radius:12px;padding:0 12px;font-size:17px}.voice-btn.listening{background:#5b2028;color:#fff;border-color:#d66b75}.install-tip{font-size:10px;color:var(--muted);line-height:1.6;margin-top:16px;text-align:center}
+@media(min-width:600px){.app{padding-left:28px;padding-right:28px}.hero{padding-top:48px}.core-wrap{height:275px}.core{width:190px;height:190px}.grid{grid-template-columns:repeat(4,minmax(0,1fr)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
 
-* {
-  box-sizing: border-box;
-}
+/* Mission Control */
+.mc-hero{position:relative;text-align:center;padding:26px 0 12px}.mc-core-wrap{height:205px;display:grid;place-items:center;position:relative}.mc-core{width:138px;height:138px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 45%,#247f9a 0,#10445b 34%,#081d2b 72%);border:1px solid #70eaffaa;box-shadow:0 0 38px #25c8ef55,inset 0 0 28px #42d9ff44}.mc-core:before,.mc-core:after{content:"";position:absolute;inset:-12px;border:1px solid #63dfff66;border-radius:50%}.mc-core:after{inset:-24px;border-style:dashed;animation:spin 30s linear infinite}.mc-core b{font-size:48px;font-weight:300;text-shadow:0 0 22px #66e5ff}.mc-orbit{position:absolute;width:188px;height:188px;border:1px solid #42c6ed33;border-radius:50%;transform:rotateX(68deg) rotate(-25deg)}.mc-greeting{font-size:17px;margin:10px 0 6px}.mc-sub{font-size:11px;color:var(--muted);line-height:1.6}.mc-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mc-stat{padding:13px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#102b3b,#091a27);min-width:0}.mc-stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em}.mc-stat strong{display:block;font-size:12px;margin-top:7px;color:var(--cyan);overflow-wrap:anywhere}.mc-stat p{margin:5px 0 0;font-size:10px;color:var(--muted);line-height:1.45}.mc-panel{padding:15px;margin-top:10px}.mc-panel h3{font-size:10px;letter-spacing:.18em;color:#b9d6e4;margin:0 0 12px}.mc-line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #ffffff0c;font-size:11px}.mc-line:first-of-type{border-top:0}.mc-line span{color:var(--muted);text-align:right}.mc-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mc-action{padding:13px;text-align:left;border:1px solid var(--line);border-radius:13px;background:#0b2432;color:var(--text);cursor:pointer}.mc-action b{display:block;color:var(--cyan);font-size:11px}.mc-action small{display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.4}.mc-primary{border:1px solid #4ccce9;background:#12445a;color:#eaffff;border-radius:11px;padding:11px 14px;font-size:11px;cursor:pointer}.mc-note{font-size:10px;color:var(--muted);line-height:1.55;margin:10px 0 0}
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: radial-gradient(circle at 50% 24%, #102b3b 0, #07131c 34%, #030609 75%);
-  color: #eaf7ff;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  display: flex;
-  justify-content: center;
-}
+/* Larger, more readable ChatGPT-inspired conversation layout */
+.chatbox{height:min(66vh,760px);min-height:420px;padding:18px}
+.chat-log{gap:18px;padding:8px 2px 18px}
+.bubble{font-size:16px;line-height:1.75;padding:14px 17px;max-width:90%;border-radius:18px}
+.bubble.jarvis{max-width:100%;width:100%;padding:12px 5px;background:transparent;border:0;color:#e5f5fb;border-radius:0}
+.bubble.user{max-width:88%;background:#16445a;border:1px solid #2a829e;border-radius:20px}
+.bubble .who{font-size:11px;letter-spacing:.13em;margin-bottom:7px}
+.compose{gap:10px;padding-top:14px}
+.compose input{padding:15px 16px;font-size:17px;border-radius:16px}
+.send{font-size:13px;padding:0 20px;border-radius:15px}
+@media(max-width:420px){.chatbox{height:min(68vh,760px);min-height:390px;padding:15px}.bubble{font-size:16px;line-height:1.7}.bubble.user{max-width:92%}}
 
-main {
-  width: min(100%, 720px);
-  padding: 34px 20px 28px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 100vh;
-}
 
-header {
-  text-align: center;
-  letter-spacing: .22em;
-  color: var(--cyan);
-  font-size: 13px;
-}
+/* JARVIS gold Siri-style home */
+:root{--gold:#e8bd70;--amber:#f6a94c}
+#home{min-height:calc(100dvh - 104px)}
+#home.screen.active{display:flex;flex-direction:column}
+.siri-home{width:100%;min-height:calc(100dvh - 120px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px 4px 28px;position:relative}
+.siri-brand{position:absolute;top:12px;font-size:12px;letter-spacing:.38em;color:#e7c78d;font-weight:650}
+.siri-orb-wrap{width:min(68vw,280px);height:min(68vw,280px);max-height:280px;max-width:280px;display:grid;place-items:center;margin:22px auto 20px;filter:drop-shadow(0 0 28px #d99b4a33)}
+.siri-orb{width:100%;height:100%;border-radius:50%;position:relative;overflow:hidden;background:radial-gradient(ellipse at 34% 28%,#fff1c8 0%,#e7b75e 9%,#b76b2d 24%,#24150f 52%,#090909 72%);box-shadow:inset -18px -22px 45px #000b,inset 12px 10px 32px #ffe8b266,0 0 42px #e2a34c44;border:1px solid #f3cb8466;animation:orb-breathe 4s ease-in-out infinite}
+.siri-orb:before,.siri-orb:after{content:"";position:absolute;inset:-20%;border-radius:44%;background:conic-gradient(from 20deg,transparent 0 12%,#ffda9a 18%,#e49b48 25%,transparent 34% 48%,#fff0c9 56%,#c87935 65%,transparent 75% 100%);filter:blur(13px);opacity:.85;animation:orb-flow 8s linear infinite}
+.siri-orb:after{inset:12%;background:radial-gradient(ellipse at 45% 35%,#fff6d7aa,transparent 34%),conic-gradient(from 180deg,transparent,#f5bd69aa,transparent,#fff0c488,transparent);filter:blur(9px);animation:orb-flow 11s linear infinite reverse;mix-blend-mode:screen}
+.siri-orb i{position:absolute;z-index:2;left:-15%;width:130%;height:26%;border-radius:50%;border-top:2px solid #ffe7b8bb;border-bottom:1px solid #d88e43aa;filter:blur(5px);transform:rotate(-18deg);animation:orb-wave 5s ease-in-out infinite}
+.siri-orb i:nth-child(1){top:25%}.siri-orb i:nth-child(2){top:39%;animation-delay:-1.2s;transform:rotate(14deg)}.siri-orb i:nth-child(3){top:54%;animation-delay:-2.4s;transform:rotate(-10deg)}.siri-orb i:nth-child(4){top:67%;animation-delay:-3.1s;transform:rotate(20deg)}
+.siri-greeting{font-size:25px;font-weight:400;letter-spacing:.01em;color:#fff1d6;margin:5px 0 7px}.siri-prompt{font-size:14px;color:#c4ad8d;margin:0 0 22px}
+.siri-compose{width:min(100%,520px);display:flex;gap:10px;align-items:center;padding:8px 9px 8px 17px;border:1px solid #b98a4c55;background:#17120de8;border-radius:28px;box-shadow:0 8px 30px #0005}
+.siri-compose input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff1d6;font-size:16px;padding:10px 0}.siri-compose input::placeholder{color:#a48c6c}.siri-compose button{width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(145deg,#f4d394,#bd7934);color:#21150b;font-size:24px;padding:0;line-height:1}
+.siri-mic{width:58px;height:58px;margin-top:19px;border-radius:50%;border:1px solid #e7b86c88;background:radial-gradient(circle at 35% 25%,#f3d59d,#a9682e 78%);color:#21150b;box-shadow:0 0 26px #d99b4a44;display:grid;place-items:center}.siri-mic span{font-size:23px}.siri-mic.listening{animation:mic-pulse 1s ease-in-out infinite;background:#f1d18f}
+.siri-hint{font-size:11px;color:#a48c6c;margin:11px 0 14px}.siri-chat-link{background:transparent;border:0;color:#d6b77f;font-size:10px;letter-spacing:.16em;padding:10px}
+.nav{background:linear-gradient(180deg,#08070600,#080706ee 20%,#080706)}.nav-inner{background:#17120de8;border-color:#b98a4c44}.nav button.active{color:#f1ca86;background:#3a2918}.nav button{color:#a48c6c}
+@keyframes orb-breathe{50%{transform:scale(1.025);box-shadow:inset -18px -22px 45px #000b,inset 12px 10px 32px #ffe8b288,0 0 58px #e2a34c66}}
+@keyframes orb-flow{to{transform:rotate(360deg)}}@keyframes orb-wave{0%,100%{transform:translateY(-7px) rotate(-18deg);opacity:.55}50%{transform:translateY(10px) rotate(13deg);opacity:1}}@keyframes mic-pulse{50%{box-shadow:0 0 0 12px #e7b86c22,0 0 32px #e7b86c77}}
+@media(prefers-reduced-motion:reduce){.siri-orb,.siri-orb:before,.siri-orb:after,.siri-orb i,.siri-mic{animation:none!important}}
 
-h1 {
-  font-size: 32px;
-  letter-spacing: .16em;
-  margin: 8px 0 4px;
-  font-weight: 500;
-}
+/* Unified JARVIS gold theme: all screens, including conversation and splash */
+:root{color-scheme:dark;--bg:#080706;--cyan:#e8bd70;--text:#fff1d6;--muted:#b39a76;--line:rgba(232,189,112,.24)}
+html,body{background:#080706!important}
+body{background:radial-gradient(ellipse at 50% 0%,#382513 0%,#17100a 38%,#080706 78%)!important;color:#fff1d6}
+.top .brand,.section-head h2,.tool-panel h3,.tile-icon,.mc-stat strong,.mc-action b{color:#e8bd70}
+.subbrand,.top-right,.section-head span,.notice,.tool-note,.mc-note{color:#b39a76}
+.glass,.chatbox{background:linear-gradient(145deg,#21170eeF,#100c08f5)!important;border-color:#8e683b66!important;box-shadow:0 12px 40px #0008}
+.chat-actions button,.tool-action.secondary{background:#21170e!important;border-color:#9a713f77!important;color:#e8bd70!important}
+.bubble.jarvis{background:linear-gradient(145deg,#2b1e12,#17100a)!important;border:1px solid #9c713f88!important;color:#fff1d6!important;border-radius:16px!important}
+.bubble.user{background:linear-gradient(145deg,#65421f,#382312)!important;border:1px solid #d6a65d!important;color:#fff5df!important}
+.bubble .who{color:#e8bd70!important}
+.compose{border-top-color:#8e683b66!important}
+.compose input,.tool-field input,.tool-field select{background:#100c08!important;border-color:#9a713f88!important;color:#fff1d6!important}
+.compose input:focus{border-color:#e8bd70!important}
+.send,.tool-action,.mc-primary{background:linear-gradient(145deg,#f2d49a,#b87936)!important;border:1px solid #f2d49a!important;color:#21150b!important}
+.voice-btn{background:#21170e!important;border-color:#b98a4c!important;color:#f1d29a!important}
+.nav{background:linear-gradient(180deg,#08070600,#080706ee 20%,#080706)!important}
+.nav-inner{background:#17120de8!important;border-color:#b98a4c66!important}
+.nav button{color:#b39a76!important}
+.nav button.active{color:#f1ca86!important;background:#3a2918!important}
+.tile,.mc-stat,.mc-action,.tool-stat{background:linear-gradient(145deg,#2b1e12,#120d08)!important;border-color:#8e683b66!important}
+.state,.pill{border-color:#b98a4c66!important;color:#e8bd70!important;background:#21170e!important}
+#jarvis-splash{background:radial-gradient(ellipse at 50% 42%,#382513 0%,#17100a 43%,#080706 100%)!important;color:#fff1d6!important}
+#jarvis-splash .splash-orbit{border-color:#e8bd70!important;box-shadow:0 0 34px #d99b4a55,inset 0 0 25px #e8bd7033!important}
+#jarvis-splash .splash-orbit:before{border-color:#e8bd7088!important}
+#jarvis-splash .splash-orbit span,#jarvis-splash .splash-status{color:#e8bd70!important;text-shadow:0 0 22px #d99b4a!important}
+#jarvis-splash .splash-kicker{color:#b39a76!important}
+#jarvis-splash .splash-track{background:#4b351d!important}
+#jarvis-splash .splash-track i{background:#e8bd70!important;box-shadow:0 0 10px #e8bd70!important}
 
-.sub {
-  color: var(--muted);
-  font-size: 13px;
-  letter-spacing: .12em;
-}
 
-.orb {
-  width: 174px;
-  height: 174px;
-  border-radius: 50%;
-  margin: 54px auto 28px;
-  border: 1px solid #55dfff88;
-  box-shadow: 0 0 22px #36cfff55, inset 0 0 28px #36cfff33;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle, #1d7890 0, #0b2c3b 38%, #06111b 70%);
-  position: relative;
-}
+.chatbox{height:min(70vh,820px);min-height:480px;padding:18px 16px 15px;border-radius:24px}
+.chat-log{gap:16px;padding:10px 3px 18px}
+.bubble{font-size:16px;line-height:1.65;padding:14px 16px;border-radius:18px;max-width:92%}
+.bubble.jarvis{border-top-left-radius:6px}.bubble.user{border-top-right-radius:6px}
+.compose{display:grid;grid-template-columns:1fr auto;gap:9px;padding:12px;border:1px solid #9a713f77;border-radius:22px;background:#17120de8;align-items:end}
+.compose textarea{width:100%;min-height:48px;max-height:140px;resize:vertical;box-sizing:border-box;background:transparent;border:0;outline:0;color:#fff1d6;font:inherit;font-size:16px;line-height:1.45;padding:10px 8px}
+.compose textarea::placeholder{color:#a48c6c}.compose .composer-tools{display:flex;gap:7px;align-items:center}
+.compose .voice-btn{width:42px;height:42px;border-radius:50%;padding:0;display:grid;place-items:center}
+.compose .send{width:44px;height:44px;border-radius:50%;padding:0;font-size:21px}
+.chat-top-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chat-top-tools button{border:1px solid #9a713f77;background:#17120e;color:#e8bd70;border-radius:18px;padding:9px 13px;font-size:11px;letter-spacing:.04em}
+.chat-extras{display:none;margin:12px 0 0;gap:10px}.chat-extras.open{display:grid}
+.chat-extra-card{border:1px solid #8e683b66;border-radius:16px;padding:13px;background:linear-gradient(145deg,#21170e,#100c08)}
+.chat-extra-card strong{display:block;color:#e8bd70;font-size:12px;margin-bottom:5px}
+.chat-extra-card p{font-size:11px;line-height:1.5;color:#b39a76;margin:0}
+.chat-history-item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border:1px solid #8e683b66;border-radius:12px;padding:10px;color:#fff1d6;font-size:12px;margin-top:8px}
+@media(max-width:420px){.chatbox{height:min(72vh,820px);min-height:440px;padding:13px}.bubble{font-size:15px;line-height:1.6}.compose{padding:8px;grid-template-columns:1fr}.compose .composer-tools{justify-content:flex-end}}
 
-.orb:before,
-.orb:after {
-  content: "";
-  position: absolute;
-  border: 1px solid #55dfff66;
-  border-radius: 50%;
-  inset: -13px;
-}
-
-.orb:after {
-  inset: -25px;
-  border-style: dashed;
-  opacity: .55;
-}
-
-.core {
-  font-size: 39px;
-  color: #c7f7ff;
-  text-shadow: 0 0 18px var(--cyan);
-}
-
-.status {
-  color: var(--cyan);
-  font-size: 12px;
-  letter-spacing: .18em;
-  margin-bottom: 26px;
-}
-
-.panel {
-  width: 100%;
-  border: 1px solid #315366;
-  background: #07121bd9;
-  border-radius: 18px;
-  padding: 16px;
-  min-height: 150px;
-}
-
-#log {
-  height: 190px;
-  overflow: auto;
-  color: #d8e9f2;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.msg {
-  margin: 0 0 12px;
-}
-
-.who {
-  color: var(--cyan);
-  font-size: 11px;
-  letter-spacing: .12em;
-  display: block;
-  margin-bottom: 3px;
-}
-
-.controls {
-  display: flex;
-  gap: 9px;
-  margin-top: 14px;
-}
-
-input {
-  min-width: 0;
-  flex: 1;
-  background: #03090e;
-  border: 1px solid #315366;
-  border-radius: 12px;
-  padding: 14px;
-  color: white;
-  font-size: 16px;
-  outline: none;
-}
-
-button {
-  border: 1px solid #55dfff88;
-  border-radius: 12px;
-  background: #103344;
-  color: #eafaff;
-  padding: 0 16px;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-button:active {
-  background: #1b5870;
-}
-
-.hint {
-  color: #8198a7;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 18px;
-  line-height: 1.5;
-}
-</style>
-</head>
-
-<body>
-<main>
-
-<header>PERSONAL AI SYSTEM</header>
-
-<h1>J.A.R.V.I.S.</h1>
-
-<div class="sub">
-JUST A RATHER VERY INTELLIGENT SYSTEM
+</style></head><body>
+<div id="jarvis-splash" role="status" aria-live="polite">
+  <div class="splash-orbit"><span>J</span></div>
+  <p class="splash-kicker">PERSONAL INTELLIGENCE SYSTEM</p>
+  <h1>Hello, Mr James.</h1>
+  <p class="splash-status">JARVIS IS INITIALISING</p>
+  <div class="splash-track"><i></i></div>
 </div>
+<style>
+#jarvis-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;background:radial-gradient(ellipse at 50% 42%,#12384b 0%,#091b29 43%,#050d15 100%);color:#e8f7ff;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;animation:jarvisSplashOut .7s ease 3.1s forwards}
+#jarvis-splash .splash-orbit{width:108px;height:108px;border:1px solid #66e5ff99;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 34px #24c8ef55,inset 0 0 25px #42d9ff33;position:relative;margin-bottom:30px}
+#jarvis-splash .splash-orbit:before{content:"";position:absolute;inset:-12px;border:1px dashed #66e5ff66;border-radius:50%;animation:jarvisSplashSpin 12s linear infinite}
+#jarvis-splash .splash-orbit span{font-size:48px;font-weight:300;color:#d7fbff;text-shadow:0 0 22px #66e5ff}
+#jarvis-splash .splash-kicker{font-size:9px;letter-spacing:.28em;color:#89a5b6;margin:0 0 12px}
+#jarvis-splash h1{font-size:27px;letter-spacing:.04em;font-weight:400;margin:0 0 24px}
+#jarvis-splash .splash-status{font-size:9px;letter-spacing:.22em;color:#66e5ff;margin:0 0 12px}
+#jarvis-splash .splash-track{width:132px;height:2px;background:#244252;overflow:hidden}
+#jarvis-splash .splash-track i{display:block;width:40%;height:100%;background:#66e5ff;box-shadow:0 0 10px #66e5ff;animation:jarvisSplashLoad 2.4s ease-in-out forwards}
+@keyframes jarvisSplashLoad{to{width:100%}}@keyframes jarvisSplashSpin{to{transform:rotate(360deg)}}@keyframes jarvisSplashOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){#jarvis-splash{animation:none;opacity:0;visibility:hidden}}
 
-<div class="orb">
-  <div class="core">J</div>
+/* JARVIS black-glass dashboard inspired by the supplied reference */
+:root{color-scheme:dark}
+html,body,.app{background:#050505!important;color:#f4f4f4}
+body{background:radial-gradient(ellipse at 50% -10%,#191919 0%,#080808 48%,#030303 100%)!important}
+.top{background:#050505!important;border-bottom:1px solid #242424}
+.top .brand{color:#e8bd70!important}.top .subbrand,.top-right{color:#999!important}
+.screen{background:transparent}
+.siri-home{background:transparent!important}
+.siri-brand{color:#e8bd70!important}
+.siri-orb{filter:saturate(.85);box-shadow:0 0 38px #d39a4b33}
+.siri-greeting,.siri-prompt{color:#f3f3f3!important}
+.glass,.chatbox,.mc-panel,.mc-stat,.tile,.tool-panel{background:#171717!important;border:1px solid #292929!important;box-shadow:0 8px 28px #0005!important}
+.bubble.jarvis{background:#191919!important;border-color:#353535!important;color:#f4f4f4!important}
+.bubble.user{background:#302719!important;border-color:#80613b!important;color:#fff!important}
+.bubble .who{color:#e8bd70!important}
+.compose{background:#1a1a1a!important;border:1px solid #333!important}
+.compose textarea{color:#fff!important}.compose textarea::placeholder{color:#888!important}
+.compose .send,.siri-compose button{background:#e8bd70!important;color:#17100a!important;border:0!important}
+.nav{background:linear-gradient(180deg,#05050500,#050505ee 18%,#050505)!important}
+.nav-inner{background:#161616ee!important;border:1px solid #303030!important;box-shadow:0 8px 30px #0009}
+.nav button{color:#888!important}.nav button.active{background:#292929!important;color:#f4f4f4!important}
+.nav button span{font-size:19px}
+.more-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 18px}
+.more-head h2{font-size:18px;font-weight:600;margin:0}
+.round-control{width:42px;height:42px;border:1px solid #333;border-radius:50%;background:#1b1b1b;color:#f4f4f4;font-size:18px}
+.more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.more-card{min-height:112px;text-align:left;border:1px solid #292929;border-radius:24px;background:linear-gradient(145deg,#202020,#171717);padding:18px;color:#f4f4f4;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.more-card:active{transform:scale(.98)}
+.more-card .more-icon{font-size:23px;line-height:1;color:#e8bd70}
+.more-card strong{font-size:15px;font-weight:550}
+.more-card small{font-size:11px;color:#929292;line-height:1.4}
+.more-hint{text-align:center;color:#777;font-size:11px;margin:20px 0}
+.more-search{height:44px;border:1px solid #303030;background:#1b1b1b;border-radius:24px;display:flex;align-items:center;padding:0 14px;gap:10px;margin:20px 0 8px}
+.more-search input{background:transparent;border:0;outline:0;color:white;width:100%;font:inherit;text-align:center}
+.more-search input::placeholder{color:#888}
+.drawer-backdrop{position:fixed;inset:0;background:#0009;z-index:90;display:none}
+.drawer-backdrop.open{display:block}
+.jarvis-drawer{position:fixed;z-index:91;top:0;bottom:0;left:0;width:min(84vw,340px);background:rgba(18,18,18,.97);border-right:1px solid #303030;transform:translateX(-105%);transition:transform .24s ease;padding:26px 18px 22px;display:flex;flex-direction:column;gap:16px;overflow:auto;backdrop-filter:blur(20px)}
+.jarvis-drawer.open{transform:translateX(0)}
+.drawer-brand{font-size:17px;letter-spacing:.2em;color:#e8bd70;margin:8px 0 12px}
+.drawer-link{border:0;background:transparent;color:#eee;text-align:left;padding:10px 8px;border-radius:12px;font-size:14px;display:flex;align-items:center;gap:13px}
+.drawer-link:active,.drawer-link:hover{background:#262626}
+.drawer-label{font-size:11px;color:#888;margin:12px 8px 2px}
+.drawer-chats{display:grid;gap:3px;overflow:auto}
+.drawer-chat{border:0;background:transparent;color:#c8c8c8;text-align:left;padding:9px 8px;border-radius:10px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer-chat:active{background:#292929}
+.drawer-footer{display:flex;gap:8px;margin-top:auto}
+.drawer-footer button{flex:1;border:1px solid #333;background:#222;color:#eee;border-radius:22px;padding:11px}
+.more-detail{margin-top:16px;border:1px solid #303030;background:#171717;border-radius:20px;padding:16px;display:none}
+.more-detail.open{display:block}
+.more-detail h3{font-size:14px;color:#e8bd70;margin:0 0 8px}
+.more-detail p{font-size:12px;color:#aaa;line-height:1.5;margin:0}
+@media(max-width:420px){.more-card{min-height:105px;padding:16px;border-radius:21px}.more-grid{gap:11px}}
+
+
+/* Home is the conversation landing space; dashboard lives only behind the four-dot tab */
+.home-conversation{min-height:calc(100dvh - 190px);display:flex;flex-direction:column;padding:12px 2px 18px;box-sizing:border-box}
+.home-conversation-head{display:flex;align-items:flex-start;justify-content:space-between;padding:8px 5px}
+.home-conversation-head .siri-brand{font-size:13px;letter-spacing:.28em;color:#e8bd70}
+.home-conversation-head .siri-greeting{font-size:15px;margin:12px 0 0;color:#eee}
+.home-online{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.15em;color:#999;padding-top:5px}
+.home-online .dot{width:7px;height:7px;border-radius:50%;background:#d5a75c;box-shadow:0 0 10px #d5a75c}
+.home-open-space{flex:1;min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 10px}
+.home-open-space .siri-orb-wrap{margin:0 0 20px}
+.home-voice-prompt{font-size:18px;color:#e9e9e9;line-height:1.5;margin:0 0 8px}
+.home-open-space .siri-hint{font-size:12px;color:#858585;margin:0}
+.home-chat-compose{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #3a3328;border-radius:28px;background:#191919;box-shadow:0 8px 30px #0008}
+.home-chat-compose input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:15px;padding:10px 8px}
+.home-chat-compose input::placeholder{color:#858585}
+.home-chat-compose button{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:50%;display:grid;place-items:center}
+.home-chat-compose .home-mic-inline{background:#292929;color:#e8bd70;font-size:18px}
+.home-chat-compose .home-send{background:#e8bd70;color:#17100a;font-size:22px}
+@media(max-width:420px){.home-conversation{min-height:calc(100dvh - 174px)}.home-open-space{min-height:350px}.home-voice-prompt{font-size:17px}}
+
+</style><div class="app"><header class="top"><div><div class="brand">J.A.R.V.I.S.</div><div class="subbrand">PERSONAL INTELLIGENCE SYSTEM</div></div><div class="top-right"><i class="dot"></i> INTERFACE ONLINE</div></header><main>
+<section class="screen active" id="home">
+<div class="home-conversation">
+ <div class="home-conversation-head"><div><div class="siri-brand">J.A.R.V.I.S.</div><p class="siri-greeting" id="home-greeting">Hello, Mr James.</p></div><span class="home-online"><i class="dot"></i> ONLINE</span></div>
+ <div class="home-open-space" aria-label="JARVIS conversation space">
+  <div class="siri-orb-wrap" aria-label="JARVIS animated voice orb"><div class="siri-orb"><i></i><i></i><i></i><i></i></div></div>
+  <p class="home-voice-prompt" id="home-prompt">I'm here. What would you like to talk about?</p>
+  <p class="siri-hint" id="home-voice-status">Tap the microphone to speak, or type below.</p>
+ </div>
+ <form class="home-chat-compose" id="home-form"><input id="home-message" autocomplete="off" placeholder="Message JARVIS…" aria-label="Message JARVIS"><button class="home-mic-inline" id="home-mic" type="button" aria-label="Talk to JARVIS">🎙</button><button class="home-send" type="button" aria-label="Send message">↑</button></form>
+</div></section>
+<section class="screen" id="chat"><div class="section-head"><h2>JARVIS CONVERSATION</h2><div class="chat-actions"><span>GEMINI AI</span><button type="button" id="export-chat">EXPORT</button></div></div><div class="chat-top-tools"><button type="button" id="history-toggle">◷ CHAT HISTORY</button><button type="button" id="plugins-toggle">✧ TOOLS & PLUG-INS</button><button type="button" id="new-chat">＋ NEW CHAT</button></div><div class="chat-extras" id="history-panel"><div class="chat-extra-card"><strong>Recent conversation</strong><p>Your saved messages on this device and synced account.</p><div class="chat-history-item"><span id="history-summary">Current conversation</span><small id="history-count">0 messages</small></div><div class="chat-history-item"><span>Conversation backup</span><button type="button" id="export-history" class="tool-action secondary">EXPORT</button><button type="button" id="clear-history" class="tool-action secondary">CLEAR HISTORY</button></div></div></div><div class="chat-extras" id="plugins-panel"><div class="chat-extra-card"><strong>JARVIS tools</strong><p>Built-in capabilities available in this version.</p></div><div class="grid"><button type="button" class="tile" data-go="workspace"><div class="tile-icon">▦</div><strong>JN Store</strong><small>Stock, sales and profit workspace</small></button><button type="button" class="tile" data-go="workspace"><div class="tile-icon">◷</div><strong>Reminders</strong><small>Open your reminder tools</small></button><button type="button" class="tile" data-go="settings"><div class="tile-icon">✧</div><strong>Memory</strong><small>Review saved JARVIS memories</small></button><button type="button" class="tile" data-go="settings"><div class="tile-icon">⚙</div><strong>Connections</strong><small>Account and service settings</small></button></div><div class="chat-extra-card"><strong>External plug-ins</strong><p>External app connections are not enabled yet. This section is ready for future integrations; no external service is connected by these buttons.</p></div></div><div class="glass chatbox"><div class="chat-log" id="log" aria-live="polite"><div class="bubble jarvis"><span class="who">JARVIS · INTERFACE</span>Good day. I'm online and connected to Gemini. How can I assist you?</div></div><form class="compose" id="form"><textarea id="message" rows="1" autocomplete="off" placeholder="Message JARVIS…" aria-label="Message JARVIS"></textarea><div class="composer-tools"><button class="voice-btn" type="button" id="mic" aria-label="Start voice input" title="Voice input">🎙</button><button class="voice-btn" type="button" id="speak-toggle" title="Toggle spoken replies" aria-label="Toggle spoken replies">🔊</button><button class="send" type="submit" aria-label="Send message">↑</button></div></form></div><div class="notice" id="chat-sync-status" aria-live="polite">Checking your JARVIS cloud sync status…</div></section>
+<section class="screen" id="mission-control">
+<div class="mc-hero">
+ <div class="eyebrow">J.A.R.V.I.S. · MISSION CONTROL</div>
+ <div class="mc-core-wrap"><div class="mc-orbit"></div><div class="mc-core"><b>J</b></div></div>
+ <div class="state" id="mc-ai-state"><i class="dot"></i> CHECKING AI CONNECTION</div>
+ <h2 class="mc-greeting" id="mc-greeting">Good day, sir.</h2>
+ <p class="mc-sub" id="mc-opening">JARVIS is standing by. How may I assist you?</p>
 </div>
-
-<div class="status" id="status">
-SYSTEM ONLINE · PROTOTYPE MODE
+<div class="section-head"><h2>SYSTEM STATUS</h2><span id="mc-updated">LIVE CHECK</span></div>
+<div class="mc-status-grid">
+ <div class="mc-stat"><small>AI BRAIN</small><strong id="mc-ai-value">Checking…</strong><p id="mc-ai-detail">Testing the secure server connection.</p></div>
+ <div class="mc-stat"><small>VOICE INPUT</small><strong id="mc-mic-value">Checking…</strong><p id="mc-mic-detail">Browser microphone capability.</p></div>
+ <div class="mc-stat"><small>VOICE OUTPUT</small><strong id="mc-voice-value">Checking…</strong><p id="mc-voice-detail">Spoken response capability.</p></div>
+ <div class="mc-stat"><small>LOCAL REMINDERS</small><strong id="mc-reminder-value">0 active</strong><p>Saved on this device.</p></div>
 </div>
-
-<section class="panel">
-
-<div id="log" aria-live="polite">
-<p class="msg">
-<span class="who">JARVIS</span>
-Good day. I'm online. This is an early interface prototype; my full AI connection is not set up yet.
-</p>
+<div class="section-head"><h2>PERSONAL OVERVIEW</h2><span>YOUR DAY</span></div>
+<div class="glass mc-panel">
+ <h3>PRIORITIES & SCHEDULE</h3>
+ <div class="mc-line"><b>Upcoming reminders</b><span id="mc-reminder-summary">No reminders scheduled</span></div>
+ <div class="mc-line"><b>Calendar connection</b><span>Not connected</span></div>
+ <div class="mc-line"><b>Daily briefing</b><span>Available on request</span></div>
 </div>
-
-<div class="controls">
-<input id="prompt" placeholder="Message JARVIS..." autocomplete="off">
-<button id="send">Send</button>
+<div class="section-head"><h2>ACTIVE OPERATIONS</h2><span>LIVE ACTIVITY</span></div>
+<div class="glass mc-panel">
+ <h3>CURRENT TASKS</h3>
+ <div class="mc-line"><b>JARVIS</b><span id="mc-operation-state">Standing by</span></div>
+ <p class="mc-note">When JARVIS starts a supported task, its progress will appear here. No background operation is claimed unless one is actually running.</p>
 </div>
-
+<div class="section-head"><h2>CONNECTED SYSTEMS</h2><span>INTEGRATIONS</span></div>
+<div class="glass mc-panel">
+ <h3>AVAILABLE CONNECTIONS</h3>
+ <div class="mc-line"><b>Gemini intelligence</b><span id="mc-gemini-link">Checking…</span></div>
+ <div class="mc-line"><b>Phone / computer control</b><span>Not connected</span></div>
+ <div class="mc-line"><b>Smart home / wearables</b><span>Not connected</span></div>
+ <p class="mc-note">Only verified connections are shown as online. Additional devices and services can be connected in later development stages.</p>
+</div>
+<div class="section-head"><h2>COMMAND</h2><span>AT YOUR SERVICE</span></div>
+<div class="mc-actions">
+ <button class="mc-action" data-go="chat"><b>Speak with JARVIS</b><small>Open your private conversation</small></button>
+ <button class="mc-action" data-go="workspace"><b>Personal workspace</b><small>Open existing reminders and business records</small></button>
+ </div>
+ <p class="mc-note">Mission Control is an overview, not a claim that every fictional JARVIS capability is already connected.</p>
 </section>
-
-<div class="hint">
-Prototype interface only · AI memory and live assistant features will be added in later stages.
-</div>
-
-</main>
-
+<section class="screen" id="workspace"><div class="section-head"><h2>JARVIS WORKSPACE</h2><span>LOCAL TOOLS</span></div><div class="glass tool-panel"><h3>JN GLOBAL STORE · OVERVIEW</h3><div class="tool-grid"><div class="tool-stat"><small>STOCK ITEMS</small><strong id="stock-count">0</strong></div><div class="tool-stat"><small>UNITS IN STOCK</small><strong id="stock-units">0</strong></div><div class="tool-stat"><small>SALES RECORDED</small><strong id="sales-total">K0.00</strong></div><div class="tool-stat"><small>NET ESTIMATE*</small><strong id="profit-total">K0.00</strong></div></div><p class="tool-note">*Estimated net result: gross profit from recorded sales minus recorded expenses. Data is saved in this browser only.</p></div><div class="glass tool-panel"><h3>ADD / UPDATE STOCK</h3><div class="tool-field"><label for="stock-name">Product name</label><input id="stock-name" maxlength="60" placeholder="e.g. iPhone 13 case"></div><div class="tool-grid"><div class="tool-field"><label for="stock-qty">Quantity</label><input id="stock-qty" type="number" min="0" step="1" placeholder="10"></div><div class="tool-field"><label for="stock-cost">Unit cost (K)</label><input id="stock-cost" type="number" min="0" step="0.01" placeholder="100"></div></div><button class="tool-action" id="stock-save" type="button">SAVE STOCK</button><div class="tool-list" id="stock-list"></div></div><div class="glass tool-panel"><h3>RECORD A SALE</h3><div class="tool-field"><label for="sale-product">Product</label><select id="sale-product"><option value="">Select stock item</option></select></div><div class="tool-grid"><div class="tool-field"><label for="sale-qty">Quantity sold</label><input id="sale-qty" type="number" min="1" step="1" value="1"></div><div class="tool-field"><label for="sale-price">Unit selling price (K)</label><input id="sale-price" type="number" min="0" step="0.01" placeholder="250"></div></div><button class="tool-action" id="sale-save" type="button">RECORD SALE</button><p class="tool-note" id="sale-status" aria-live="polite"></p></div><div class="glass tool-panel"><h3>RECORD EXPENSE</h3><div class="tool-grid"><div class="tool-field"><label for="expense-name">Description</label><input id="expense-name" maxlength="60" placeholder="Transport / packaging"></div><div class="tool-field"><label for="expense-amount">Amount (K)</label><input id="expense-amount" type="number" min="0" step="0.01" placeholder="50"></div></div><button class="tool-action secondary" id="expense-save" type="button">ADD EXPENSE</button><div class="tool-stat" style="margin-top:10px"><small>RECORDED EXPENSES</small><strong id="expense-total">K0.00</strong></div></div><div class="glass tool-panel"><h3>REMINDERS</h3><div class="tool-field"><label for="reminder-text">What should JARVIS remind you?</label><input id="reminder-text" maxlength="120" placeholder="Call supplier"></div><div class="tool-field"><label for="reminder-time">Date and time</label><input id="reminder-time" type="datetime-local"></div><button class="tool-action" id="reminder-save" type="button">SAVE REMINDER</button><div class="tool-list" id="reminder-list"></div><p class="tool-note">Reminders are stored on this device. Alerts are most reliable while this page is open; background delivery is not guaranteed by the browser.</p></div><div class="glass tool-panel"><h3>VOICE SYSTEM</h3><p class="tool-note" id="voice-status">Voice input depends on browser support. Spoken replies can be enabled in Chat.</p><button class="tool-action secondary" type="button" id="voice-test">TEST SPOKEN VOICE</button></div></section>
+<section class="screen" id="more">
+ <div class="more-head"><button class="round-control" id="drawer-open" type="button" aria-label="Open menu">☰</button><h2>Explore JARVIS</h2><button class="round-control" type="button" data-go="settings" aria-label="Settings">⚙</button></div>
+ <div class="more-grid">
+  <button class="more-card" type="button" data-more="library"><span class="more-icon">▣</span><strong>Library</strong><small>Saved memories and resources</small></button>
+  <button class="more-card" type="button" data-go="workspace"><span class="more-icon">▰</span><strong>Projects</strong><small>JN Store and workspaces</small></button>
+  <button class="more-card" type="button" data-more="images"><span class="more-icon">▧</span><strong>Images</strong><small>Image creation workspace</small></button>
+  <button class="more-card" type="button" data-more="scheduled"><span class="more-icon">◷</span><strong>Scheduled</strong><small>Reminders and tasks</small></button>
+  <button class="more-card" type="button" data-more="codex"><span class="more-icon">⌘</span><strong>Codex</strong><small>Code and app development</small></button>
+  <button class="more-card" type="button" data-more="plugins"><span class="more-icon">⟳</span><strong>Plugins</strong><small>Connected tools and services</small></button>
+  <button class="more-card" type="button" data-more="finance"><span class="more-icon">＄</span><strong>Finance</strong><small>Sales and money overview</small></button>
+  <button class="more-card" type="button" data-more="health"><span class="more-icon">♡</span><strong>Health</strong><small>Personal wellness workspace</small></button>
+  <button class="more-card" type="button" data-more="sites"><span class="more-icon">◎</span><strong>Sites</strong><small>Web research and shortcuts</small></button>
+  <button class="more-card" type="button" data-go="settings"><span class="more-icon">☷</span><strong>Customize</strong><small>Memory, voice and personality</small></button>
+ </div>
+ <div class="glass tool-panel" id="build-check-panel">
+  <h3>VERSION &amp; TEST CHECKLIST</h3>
+  <div class="mc-line"><b>Current build</b><span>Dashboard v1.0 · informal build label</span></div>
+  <div class="mc-line"><b>Build channel</b><span>app-shell-v1</span></div>
+  <p class="tool-note">Use this checklist to test the app on your phone. Tick each item only after you have personally confirmed it works.</p>
+  <div class="tool-list" id="build-checklist">
+   <label class="tool-entry"><span>Home opens to the JARVIS chat and voice screen</span><input type="checkbox" data-build-check="home"></label>
+   <label class="tool-entry"><span>Message box accepts text and sends a message</span><input type="checkbox" data-build-check="chat"></label>
+   <label class="tool-entry"><span>JARVIS returns a complete AI response</span><input type="checkbox" data-build-check="response"></label>
+   <label class="tool-entry"><span>Microphone starts voice input</span><input type="checkbox" data-build-check="mic"></label>
+   <label class="tool-entry"><span>Spoken replies can be heard</span><input type="checkbox" data-build-check="voice"></label>
+   <label class="tool-entry"><span>Conversation history saves and reopens</span><input type="checkbox" data-build-check="history"></label>
+   <label class="tool-entry"><span>Four-dot button opens the dashboard</span><input type="checkbox" data-build-check="dashboard"></label>
+   <label class="tool-entry"><span>All ten dashboard sections appear</span><input type="checkbox" data-build-check="tiles"></label>
+  </div>
+  <p class="tool-note" id="build-check-progress" aria-live="polite">0 of 8 checks completed on this device.</p>
+  <button class="tool-action secondary" type="button" id="build-check-reset">RESET CHECKLIST</button>
+ </div>
+ <p class="more-hint">Your JARVIS workspace · Tools appear here as they become available</p>
+ <div class="more-detail" id="more-detail"><h3 id="more-detail-title">JARVIS</h3><p id="more-detail-copy"></p></div>
+ <label class="more-search"><span>⌕</span><input id="more-search-input" placeholder="Search JARVIS" aria-label="Search JARVIS"></label>
+</section>
+<section class="screen" id="settings"><div class="section-head"><h2>SYSTEM SETTINGS</h2><span>BUILD 0.1</span></div><div class="glass welcome"><h3 class="welcome-title">J.A.R.V.I.S.</h3><p>Personal AI interface · JARVIS project</p></div><div class="glass rowcard"><div><strong>System status</strong><p>App interface is running</p></div><span class="pill">ONLINE</span></div><div class="glass rowcard"><div><strong>AI connection</strong><p>Gemini connection runs securely on the server</p></div><span class="pill">SERVER-SIDE</span></div><div class="glass rowcard"><div><strong>Install on iPhone</strong><p>Safari Share → Add to Home Screen</p></div><span class="pill">AVAILABLE</span></div><div class="glass tool-panel"><h3>JARVIS CLOUD ACCOUNT</h3><p class="tool-note">Sign in with the same account on your iPhone and laptop to synchronise your conversation history.</p><div class="tool-field"><label for="jarvis-email">Email address</label><input id="jarvis-email" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="tool-field"><label for="jarvis-password">Password</label><input id="jarvis-password" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div><div class="tool-grid"><button class="tool-action" id="jarvis-signin" type="button">SIGN IN</button><button class="tool-action secondary" id="jarvis-signup" type="button">CREATE ACCOUNT</button></div><div class="tool-entry" style="margin-top:10px"><span id="jarvis-account-status">Cloud account not connected</span><button id="jarvis-signout" type="button" hidden>SIGN OUT</button></div><p class="tool-note" id="jarvis-auth-message" aria-live="polite">Your chat stays on this device until you sign in.</p></div><div class="glass tool-panel"><h3>JARVIS LONG-TERM MEMORY</h3><p class="tool-note">Save useful facts, preferences and project details. These memories are private to your signed-in account and can be reviewed or deleted here.</p><div class="tool-field"><label for="memory-content">Memory</label><input id="memory-content" maxlength="500" placeholder="e.g. I prefer concise voice responses"></div><div class="tool-grid"><div class="tool-field"><label for="memory-category">Category</label><select id="memory-category"><option value="general">General</option><option value="preference">Preference</option><option value="business">Business</option><option value="project">Project</option><option value="summary">Summary</option></select></div><button class="tool-action" id="memory-save" type="button">SAVE MEMORY</button></div><p class="tool-note" id="memory-status" aria-live="polite">Sign in to use cloud memory.</p><div class="tool-list" id="memory-list"></div><button class="tool-action secondary" id="export-data" type="button">EXPORT MY JARVIS DATA</button><p class="tool-note">Creates a JSON backup of your chat, saved memories, and this device’s JN Global Store and reminders. The file stays on your device.</p></div><div class="notice">Your Gemini API key stays on the JARVIS server. Never paste API keys or passwords into chat.</div></section>
+</main></div><nav class="nav" aria-label="Main navigation"><div class="nav-inner"><button class="active" data-tab="home" aria-label="Chat and voice"><span>◌</span></button><button data-tab="chat" aria-label="Conversation history"><span>▤</span></button><button data-tab="mission-control" aria-label="Mission control"><span>◈</span></button><button data-tab="more" aria-label="Dashboard"><span>⠿</span></button></div></nav>
+<div class="drawer-backdrop" id="drawer-backdrop"></div><aside class="jarvis-drawer" id="jarvis-drawer" aria-label="JARVIS menu">
+ <div class="drawer-brand">J.A.R.V.I.S.</div>
+ <button class="drawer-link" data-go="home">⌂ <span>Home</span></button>
+ <button class="drawer-link" data-go="mission-control">✧ <span>Mission Control</span></button>
+ <button class="drawer-link" data-go="more">▦ <span>Explore tools</span></button>
+ <div class="drawer-label">PINNED</div>
+ <button class="drawer-link" data-go="workspace">▰ <span>JN Global Store</span></button>
+ <button class="drawer-link" data-go="settings">◈ <span>Memory & settings</span></button>
+ <div class="drawer-label">RECENT CHATS</div><div class="drawer-chats" id="drawer-chats"><span class="drawer-label">Your recent conversations will appear here.</span></div>
+ <div class="drawer-footer"><button id="drawer-new-chat" type="button">＋ New chat</button><button id="drawer-close" type="button">Close</button></div>
+</aside>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
 <script>
-const input = document.getElementById('prompt');
-const log = document.getElementById('log');
-const sendButton = document.getElementById('send');
+const screens=[...document.querySelectorAll('.screen')],nav=[...document.querySelectorAll('[data-tab]')];
+function go(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));nav.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});}
+nav.forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 
-function add(who, text) {
-  const p = document.createElement('p');
-  p.className = 'msg';
-
-  const s = document.createElement('span');
-  s.className = 'who';
-  s.textContent = who;
-
-  p.appendChild(s);
-  p.appendChild(document.createTextNode(text));
-
-  log.appendChild(p);
-  log.scrollTop = log.scrollHeight;
+/* Reference-inspired navigation, library/tools panels and conversation drawer */
+const jarvisDrawer=document.getElementById('jarvis-drawer'),drawerBackdrop=document.getElementById('drawer-backdrop');
+function closeJarvisDrawer(){jarvisDrawer.classList.remove('open');drawerBackdrop.classList.remove('open');}
+document.getElementById('drawer-open').addEventListener('click',()=>{jarvisDrawer.classList.add('open');drawerBackdrop.classList.add('open');renderDrawerChats();});
+document.getElementById('drawer-close').addEventListener('click',closeJarvisDrawer);
+drawerBackdrop.addEventListener('click',closeJarvisDrawer);
+document.getElementById('drawer-new-chat').addEventListener('click',()=>{closeJarvisDrawer();go('chat');document.getElementById('new-chat').click();});
+function renderDrawerChats(){const box=document.getElementById('drawer-chats');if(!box)return;box.replaceChildren();let archives=[];try{archives=JSON.parse(localStorage.getItem('jarvis.chat.archives.v1')||'[]');}catch(_){}if(!archives.length){const p=document.createElement('span');p.className='drawer-label';p.textContent='No archived chats yet';box.append(p);return;}archives.slice(0,20).forEach((item,i)=>{const b=document.createElement('button');b.className='drawer-chat';b.type='button';b.textContent=item.title||('Conversation '+(i+1));b.addEventListener('click',()=>{closeJarvisDrawer();go('chat');const saved=Array.isArray(item.messages)?item.messages:[];conversation.splice(0,conversation.length,...saved);try{localStorage.setItem(HISTORY_KEY,JSON.stringify(conversation));}catch(_){}renderConversation();});box.append(b);});}
+const buildCheckKey='jarvis.build-checklist.v1';
+const buildChecks=[...document.querySelectorAll('[data-build-check]')];
+function renderBuildChecks(){
+ let saved={};try{saved=JSON.parse(localStorage.getItem(buildCheckKey)||'{}')||{};}catch(_){}
+ let count=0;
+ buildChecks.forEach(box=>{box.checked=saved[box.dataset.buildCheck]===true;if(box.checked)count++;});
+ const progress=document.getElementById('build-check-progress');
+ if(progress)progress.textContent=count+' of '+buildChecks.length+' checks completed on this device.';
 }
-
-function send() {
-  const value = input.value.trim();
-
-  if (!value) return;
-
-  add('YOU', value);
-  input.value = '';
-
-  add(
-    'JARVIS',
-    'I received your message. My real AI brain has not been connected yet.'
-  );
-}
-
-sendButton.addEventListener('click', send);
-
-input.addEventListener('keydown', function(event) {
-  if (event.key === 'Enter') {
-    send();
-  }
+buildChecks.forEach(box=>box.addEventListener('change',()=>{
+ let saved={};try{saved=JSON.parse(localStorage.getItem(buildCheckKey)||'{}')||{};}catch(_){}
+ saved[box.dataset.buildCheck]=box.checked;
+ try{localStorage.setItem(buildCheckKey,JSON.stringify(saved));}catch(_){}
+ renderBuildChecks();
+}));
+document.getElementById('build-check-reset').addEventListener('click',()=>{
+ try{localStorage.removeItem(buildCheckKey);}catch(_){}
+ renderBuildChecks();
 });
-</script>
+renderBuildChecks();
 
-</body>
-</html>
+const moreInfo={
+library:['Library','Your saved JARVIS memories are managed in Customize → Memory. A searchable document library can be added as a connected service.'],
+images:['Images','This is the JARVIS image workspace. Image creation is not connected inside this app yet; the section is reserved for a future image-generation integration.'],
+scheduled:['Scheduled','Open Mission Control for your current reminders and task overview. Reminder scheduling is currently stored on this device.'],
+codex:['Codex','Use the JARVIS chat to plan and write code. A dedicated coding workspace and repository actions can be connected here.'],
+plugins:['Plugins','Your plug-in directory will list connected services here. No external plug-ins are currently connected.'],
+finance:['Finance','Your JN Global Store stock, sales and profit tools are available in Projects → JN Global Store.'],
+health:['Health','A private wellness workspace can be added here. No medical records or health account is connected.'],
+sites:['Sites','Use JARVIS chat for web research. Saved website shortcuts and browsing integrations can be added here.'],
+remote:['Remote access','Remote device control is not connected yet. This space is reserved for devices you own or are authorised to manage.']
+};
+document.querySelectorAll('[data-more]').forEach(button=>button.addEventListener('click',()=>{const panel=document.getElementById('more-detail'),title=document.getElementById('more-detail-title'),copy=document.getElementById('more-detail-copy');const info=moreInfo[button.dataset.more];if(!info)return;title.textContent=info[0];copy.textContent=info[1];panel.classList.add('open');if(button.dataset.more==='scheduled')setTimeout(()=>go('mission-control'),900);if(button.dataset.more==='finance')setTimeout(()=>go('workspace'),900);}));
+document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>{closeJarvisDrawer();}));
+document.getElementById('more-search-input').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.target.value.trim().toLowerCase();if(!q)return;if(q.includes('chat')||q.includes('conversation'))go('chat');else if(q.includes('store')||q.includes('project')||q.includes('sale'))go('workspace');else if(q.includes('memory')||q.includes('setting')||q.includes('voice'))go('settings');else if(q.includes('mission')||q.includes('status'))go('mission-control');}});
+
+/* Siri-style home controls: text and voice route through the existing Gemini chat. */
+function setHomeGreeting(){const h=new Date().getHours();const n=document.getElementById('home-greeting');if(n)n.textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Mr James.';}
+setHomeGreeting();
+document.getElementById('home-form').addEventListener('submit',e=>e.preventDefault());document.querySelector('.home-send').addEventListener('click',()=>{const field=document.getElementById('home-message'),value=field.value.trim();if(!value)return;go('chat');const message=document.getElementById('message'),chatForm=document.getElementById('form');message.value=value;field.value='';chatForm.requestSubmit();});document.getElementById('home-message').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.querySelector('.home-send').click();}});
+document.getElementById('home-mic').addEventListener('click',()=>{go('chat');const mic=document.getElementById('mic');if(mic&&!mic.disabled)mic.click();else document.getElementById('voice-status').textContent='Voice input is not supported in this browser. You can still type a message.';});
+
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+const HISTORY_KEY='jarvis.chat.history.v1';
+const SUPABASE_URL='https://icmoylamxtsovnecczpr.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_nx9sI6cZ6jNVcAq6X97HcQ_99PIEoGN';
+const supabaseClient=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
+let supabaseSession=null,supabaseUser=null;
+let jarvisMemories=[];
+function loadConversation(){try{const saved=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');if(!Array.isArray(saved))return [];return saved.filter(item=>item&&['user','assistant'].includes(item.role)&&typeof item.content==='string').slice(-100).map(item=>({...item,id:item.id||crypto.randomUUID(),created_at:item.created_at||new Date().toISOString()}));}catch(_){return [];}}
+const conversation=loadConversation();
+let cloudHistorySync=Promise.resolve();
+function saveConversation(){
+ for(const item of conversation){if(!item.id)item.id=crypto.randomUUID();if(!item.created_at)item.created_at=new Date().toISOString();}
+ const snapshot=conversation.slice(-100);
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(snapshot));}catch(error){console.warn('JARVIS could not save local chat history',error);}
+ const status=document.getElementById('chat-sync-status');
+ if(!supabaseClient||!supabaseUser){if(status)status.textContent='Saved on this device. Sign in to sync across devices.';return;}
+ if(!snapshot.length)return;
+ if(status)status.textContent='Saving conversation securely to your JARVIS cloud account…';
+ const accountId=supabaseUser.id;
+ const rows=snapshot.map(item=>({user_id:accountId,client_id:item.id,role:item.role,content:item.content}));
+ cloudHistorySync=cloudHistorySync.catch(()=>{}).then(()=>supabaseClient.from('jarvis_chat_messages').upsert(rows,{onConflict:'user_id,client_id'})).then(({error})=>{
+  if(error){console.warn('JARVIS cloud history sync failed',error.message);if(status)status.textContent='Saved on this device; cloud sync needs attention: '+error.message;}
+  else if(status)status.textContent='Cloud sync complete. Your conversation is saved to your JARVIS account.';
+ }).catch(error=>{console.warn('JARVIS cloud history sync failed',error);if(status)status.textContent='Saved on this device; cloud sync will retry with your next message.';});
+ return cloudHistorySync;
+}
+function addBubble(role,text,label){const log=document.getElementById('log'),bubble=document.createElement('div');bubble.className='bubble '+(role==='user'?'user':'jarvis');if(label){const who=document.createElement('span');who.className='who';who.textContent=label;bubble.appendChild(who);}bubble.appendChild(document.createTextNode(text));log.appendChild(bubble);log.scrollTop=log.scrollHeight;return bubble;}
+function renderConversation(){const log=document.getElementById('log');log.replaceChildren();if(!conversation.length){addBubble('assistant',"Good day. I'm online and connected to Gemini. How can I assist you?",'JARVIS · INTERFACE');return;}conversation.forEach(item=>addBubble(item.role,item.content,item.role==='user'?'YOU':'JARVIS'));}
+renderConversation();
+
+function downloadJarvisFile(filename,payload){
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+document.getElementById('export-chat').addEventListener('click',()=>{
+ downloadJarvisFile('jarvis-chat-backup-'+new Date().toISOString().slice(0,10)+'.json',{exported_at:new Date().toISOString(),conversation});
+ const status=document.getElementById('chat-sync-status');if(status)status.textContent='Chat backup downloaded to this device.';
+});
+document.getElementById('export-data').addEventListener('click',()=>{
+ if(!supabaseUser){document.getElementById('memory-status').textContent='Sign in first to export your cloud memories.';return;}
+ downloadJarvisFile('jarvis-personal-data-'+new Date().toISOString().slice(0,10)+'.json',{
+  exported_at:new Date().toISOString(),
+  account_email:supabaseUser.email||null,
+  conversation,
+  memories:jarvisMemories,
+  local_business_workspace:readLocal('jarvis.store.v1',{items:[],sales:[],expenses:[]}),
+  local_reminders:readLocal('jarvis.reminders.v1',[])
+ });
+ document.getElementById('memory-status').textContent='Your JARVIS data backup has been generated on this device.';
+});
+
+async function loadJarvisMemories(){
+ if(!supabaseClient||!supabaseUser){jarvisMemories=[];renderJarvisMemories();return;}
+ const status=document.getElementById('memory-status');
+ const {data,error}=await supabaseClient.from('jarvis_memories').select('id,category,content,created_at').eq('user_id',supabaseUser.id).order('updated_at',{ascending:false}).limit(30);
+ if(error){if(status)status.textContent='Cloud memory could not load: '+error.message;return;}
+ jarvisMemories=data||[];renderJarvisMemories();
+ if(status)status.textContent=jarvisMemories.length+' saved memories loaded from your cloud account.';
+}
+function renderJarvisMemories(){
+ const list=document.getElementById('memory-list');if(!list)return;list.replaceChildren();
+ jarvisMemories.forEach(memory=>{const row=document.createElement('div');row.className='tool-entry';const label=document.createElement('span');label.textContent='['+memory.category+'] '+memory.content;const del=document.createElement('button');del.type='button';del.textContent='DELETE';del.addEventListener('click',async()=>{if(!supabaseUser)return;const {error}=await supabaseClient.from('jarvis_memories').delete().eq('id',memory.id).eq('user_id',supabaseUser.id);if(error){document.getElementById('memory-status').textContent='Could not delete memory: '+error.message;return;}jarvisMemories=jarvisMemories.filter(item=>item.id!==memory.id);renderJarvisMemories();document.getElementById('memory-status').textContent='Memory deleted.';});row.append(label,del);list.append(row);});
+}
+document.getElementById('memory-save').addEventListener('click',async()=>{
+ const content=document.getElementById('memory-content').value.trim(),category=document.getElementById('memory-category').value,status=document.getElementById('memory-status');
+ if(!supabaseUser){status.textContent='Sign in first to save cloud memories.';return;}
+ if(!content){status.textContent='Enter a memory to save.';return;}
+ status.textContent='Saving memory…';
+ const {data,error}=await supabaseClient.from('jarvis_memories').insert({user_id:supabaseUser.id,category,content}).select('id,category,content,created_at').single();
+ if(error){status.textContent='Memory save failed: '+error.message;return;}
+ jarvisMemories.unshift(data);document.getElementById('memory-content').value='';renderJarvisMemories();status.textContent='Memory saved securely to your JARVIS account.';
+});
+async function syncCloudHistory(){
+ if(!supabaseClient||!supabaseUser)return;
+ const status=document.getElementById('jarvis-auth-message');
+ const accountId=supabaseUser.id;
+ let historyQuery=supabaseClient.from('jarvis_chat_messages').select('client_id,role,content,created_at').eq('user_id',accountId).order('created_at',{ascending:false}).limit(100);
+ const activeCutoff=localStorage.getItem('jarvis.chat.active-started-at.v1');
+ if(activeCutoff)historyQuery=historyQuery.gte('created_at',activeCutoff);
+ const {data,error}=await historyQuery;
+ if(error){if(status)status.textContent='Signed in, but cloud history could not load: '+error.message;return;}
+ const merged=new Map();
+ for(const item of conversation){const id=item.id||crypto.randomUUID();merged.set(id,{...item,id,created_at:item.created_at||new Date().toISOString()});}
+ const latestCutoff=localStorage.getItem('jarvis.chat.active-started-at.v1');
+ for(const row of (data||[]).slice().reverse()){if(!row.client_id)continue;if(latestCutoff&&Date.parse(row.created_at||0)<Date.parse(latestCutoff))continue;const local=merged.get(row.client_id);merged.set(row.client_id,{id:row.client_id,role:row.role,content:row.content,created_at:row.created_at||local?.created_at||new Date().toISOString()});}
+ const combined=[...merged.values()].sort((a,b)=>Date.parse(a.created_at||0)-Date.parse(b.created_at||0)).slice(-100);
+ conversation.splice(0,conversation.length,...combined);
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(conversation));}catch(storageError){console.warn('JARVIS could not update local history after cloud merge',storageError);}
+ renderConversation();
+ if(conversation.length)await saveConversation();
+ if(status)status.textContent='Cloud sync active. Local and cloud conversations have been safely merged.';
+}
+function updateAccountUI(){
+ const label=document.getElementById('jarvis-account-status'),out=document.getElementById('jarvis-signout'),message=document.getElementById('jarvis-auth-message');
+ if(label)label.textContent=supabaseUser?'Connected: '+(supabaseUser.email||'JARVIS account'):'Cloud account not connected';
+ if(out)out.hidden=!supabaseUser;
+ if(message&&!supabaseUser)message.textContent='Your chat stays on this device until you sign in.';
+}
+async function initialiseCloudAccount(){
+ if(!supabaseClient){document.getElementById('jarvis-auth-message').textContent='Cloud service could not load. Refresh the page and try again.';return;}
+ const {data}=await supabaseClient.auth.getSession();supabaseSession=data.session;supabaseUser=data.session?.user||null;updateAccountUI();if(supabaseUser){await syncCloudHistory();await loadJarvisMemories();}
+ supabaseClient.auth.onAuthStateChange((_event,session)=>{supabaseSession=session;supabaseUser=session?.user||null;updateAccountUI();if(supabaseUser)Promise.resolve().then(async()=>{await syncCloudHistory();await loadJarvisMemories();});else{jarvisMemories=[];renderJarvisMemories();}});
+}
+document.getElementById('jarvis-signin').addEventListener('click',async()=>{
+ const email=document.getElementById('jarvis-email').value.trim(),password=document.getElementById('jarvis-password').value,status=document.getElementById('jarvis-auth-message');
+ if(!email||!password){status.textContent='Enter your email address and password.';return;}
+ status.textContent='Signing in…';const {error}=await supabaseClient.auth.signInWithPassword({email,password});status.textContent=error?error.message:'Signed in. Loading your JARVIS history…';
+});
+document.getElementById('jarvis-signup').addEventListener('click',async()=>{
+ const email=document.getElementById('jarvis-email').value.trim(),password=document.getElementById('jarvis-password').value,status=document.getElementById('jarvis-auth-message');
+ if(!email||password.length<8){status.textContent='Enter a valid email and a password with at least 8 characters.';return;}
+ status.textContent='Creating your secure JARVIS account…';const {data,error}=await supabaseClient.auth.signUp({email,password});
+ status.textContent=error?error.message:(data.session?'Account created. Signing in…':'Account created. Check your email for the confirmation link, then sign in.');
+});
+document.getElementById('jarvis-signout').addEventListener('click',async()=>{const {error}=await supabaseClient.auth.signOut();document.getElementById('jarvis-auth-message').textContent=error?error.message:'Signed out.';});
+initialiseCloudAccount();
+
+document.getElementById('clear-history').addEventListener('click',async()=>{if(!window.confirm('Clear all JARVIS chat history saved on this device and in your cloud account? This cannot be undone.'))return;conversation.length=0;try{localStorage.removeItem(HISTORY_KEY);}catch(_){}if(supabaseClient&&supabaseUser){const {error}=await supabaseClient.from('jarvis_chat_messages').delete().eq('user_id',supabaseUser.id);if(error)document.getElementById('jarvis-auth-message').textContent='Local history cleared, but cloud deletion failed: '+error.message;}renderConversation();});
+
+const historyPanel=document.getElementById('history-panel'),pluginsPanel=document.getElementById('plugins-panel');
+document.getElementById('history-toggle').addEventListener('click',()=>{historyPanel.classList.toggle('open');pluginsPanel.classList.remove('open');updateHistorySummary();});
+document.getElementById('plugins-toggle').addEventListener('click',()=>{pluginsPanel.classList.toggle('open');historyPanel.classList.remove('open');});
+function updateHistorySummary(){const summary=document.getElementById('history-summary'),count=document.getElementById('history-count');if(summary)summary.textContent=conversation.length?'Saved conversation · '+(conversation.find(x=>x.role==='user')?.content||'').slice(0,48):'No saved messages yet';if(count)count.textContent=conversation.length+' messages';}
+document.getElementById('export-history').addEventListener('click',()=>document.getElementById('export-chat').click());
+document.getElementById('new-chat').addEventListener('click',()=>{if(conversation.length&&!window.confirm('Start a new conversation? Your current chat will remain in history and can be exported.'))return;if(conversation.length){try{const archive=JSON.parse(localStorage.getItem('jarvis.chat.archives.v1')||'[]');archive.unshift({id:crypto.randomUUID(),title:(conversation.find(x=>x.role==='user')?.content||'Conversation').slice(0,60),created_at:new Date().toISOString(),messages:conversation.slice()});localStorage.setItem('jarvis.chat.archives.v1',JSON.stringify(archive.slice(0,30)));}catch(error){console.warn('Could not archive chat locally',error);}}try{localStorage.setItem('jarvis.chat.active-started-at.v1',new Date().toISOString());localStorage.setItem(HISTORY_KEY,'[]');}catch(_){}conversation.length=0;renderConversation();updateHistorySummary();historyPanel.classList.remove('open');});
+
+document.getElementById('form').addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('message'),button=e.currentTarget.querySelector('button[type="submit"]'),value=input.value.trim();if(!value||button.disabled)return;conversation.push({id:crypto.randomUUID(),created_at:new Date().toISOString(),role:'user',content:value});saveConversation();updateHistorySummary();addBubble('user',value);input.value='';button.disabled=true;button.textContent='…';const pending=addBubble('assistant','Connecting…','JARVIS · LIVE');let answer='';const controller=new AbortController();const requestTimeout=setTimeout(()=>controller.abort(),35000);try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({messages:conversation.slice(-12),memories:jarvisMemories.slice(0,20).map(memory=>memory.content),stream:true})});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||'JARVIS could not respond.');}if(!response.body)throw new Error('Live response is unavailable. Please try again.');const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';const showEvent=raw=>{const payload=raw.split(/\r?\n/).filter(line=>line.startsWith('data:')).map(line=>line.slice(5).trim()).join('\n');if(!payload||payload==='[DONE]')return;try{const event=JSON.parse(payload);if(event.event_type==='step.delta'&&event.delta&&event.delta.type==='text'&&typeof event.delta.text==='string'){answer+=event.delta.text;const who=pending.querySelector('.who');pending.textContent='';if(who)pending.appendChild(who);pending.appendChild(document.createTextNode(answer));document.getElementById('log').scrollTop=document.getElementById('log').scrollHeight;}}catch(_){}};while(true){const part=await reader.read();buffer+=decoder.decode(part.value||new Uint8Array(),{stream:!part.done});const blocks=buffer.split(/\r?\n\r?\n/);buffer=blocks.pop()||'';blocks.forEach(showEvent);if(part.done)break;}if(buffer.trim())showEvent(buffer);if(!answer)throw new Error('Gemini returned an empty response. Please try again.');conversation.push({id:crypto.randomUUID(),created_at:new Date().toISOString(),role:'assistant',content:answer});saveConversation();updateHistorySummary();speak(answer);}catch(error){pending.remove();const message=error&&error.name==='AbortError'?'JARVIS is taking longer than expected. Please try again.':(error.message||'Connection problem. Please try again.');addBubble('assistant',message,'JARVIS · CONNECTION');}finally{clearTimeout(requestTimeout);button.disabled=false;button.textContent='SEND';input.focus();}});
+
+
+/* JARVIS voice, reminders and JN Global Store workspace */
+const STORE_KEY='jarvis.store.v1', REMINDER_KEY='jarvis.reminders.v1';
+const readLocal=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback;}catch(_){return fallback;}};
+const writeLocal=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(_){return false;}};
+let store=readLocal(STORE_KEY,{items:[],sales:[],expenses:[]});
+if(!store||!Array.isArray(store.items)||!Array.isArray(store.sales)||!Array.isArray(store.expenses))store={items:[],sales:[],expenses:[]};
+let reminders=readLocal(REMINDER_KEY,[]);if(!Array.isArray(reminders))reminders=[];
+const money=n=>'K'+(Number(n)||0).toLocaleString('en-ZM',{minimumFractionDigits:2,maximumFractionDigits:2});
+const el=id=>document.getElementById(id);
+function persistStore(){if(!writeLocal(STORE_KEY,store))alert('Storage is full or unavailable. Your latest change may not be saved.');renderStore();}
+function renderStore(){
+ const units=store.items.reduce((s,x)=>s+x.qty,0),sales=store.sales.reduce((s,x)=>s+x.total,0),profit=store.sales.reduce((s,x)=>s+x.profit,0),expenses=store.expenses.reduce((s,x)=>s+x.amount,0);
+ el('stock-count').textContent=store.items.length;el('stock-units').textContent=units;el('sales-total').textContent=money(sales);el('profit-total').textContent=money(profit-expenses);el('expense-total').textContent=money(expenses);
+ const list=el('stock-list');list.replaceChildren();store.items.forEach(item=>{const row=document.createElement('div');row.className='tool-entry';const label=document.createElement('span');label.textContent=item.name+' · '+item.qty+' units · '+money(item.cost)+' cost';const del=document.createElement('button');del.type='button';del.textContent='REMOVE';del.addEventListener('click',()=>{if(confirm('Remove '+item.name+' from stock?')){store.items=store.items.filter(x=>x.id!==item.id);persistStore();}});row.append(label,del);list.append(row);});
+ const select=el('sale-product'),previous=select.value;select.replaceChildren(new Option('Select stock item',''));store.items.forEach(item=>select.add(new Option(item.name+' ('+item.qty+' available)',item.id)));if(store.items.some(x=>x.id===previous))select.value=previous;
+}
+el('stock-save').addEventListener('click',()=>{const name=el('stock-name').value.trim(),qty=Number(el('stock-qty').value),cost=Number(el('stock-cost').value);if(!name||!Number.isInteger(qty)||qty<0||!Number.isFinite(cost)||cost<0){alert('Enter a product name, whole-number quantity and valid unit cost.');return;}const existing=store.items.find(x=>x.name.toLowerCase()===name.toLowerCase());if(existing){existing.qty+=qty;existing.cost=cost;}else store.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,qty,cost});el('stock-name').value='';el('stock-qty').value='';el('stock-cost').value='';persistStore();});
+el('sale-save').addEventListener('click',()=>{const item=store.items.find(x=>x.id===el('sale-product').value),qty=Number(el('sale-qty').value),price=Number(el('sale-price').value);if(!item||!Number.isInteger(qty)||qty<1||qty>item.qty||!Number.isFinite(price)||price<0){el('sale-status').textContent='Select an item and enter a valid quantity and selling price. Check available stock.';return;}item.qty-=qty;const total=qty*price,profit=qty*(price-item.cost);store.sales.push({name:item.name,qty,price,total,profit,date:new Date().toISOString()});el('sale-status').textContent='Sale saved: '+money(total)+' revenue; estimated gross profit '+money(profit)+'.';persistStore();});
+el('expense-save').addEventListener('click',()=>{const name=el('expense-name').value.trim(),amount=Number(el('expense-amount').value);if(!name||!Number.isFinite(amount)||amount<=0){alert('Enter an expense description and amount above zero.');return;}store.expenses.push({name,amount,date:new Date().toISOString()});el('expense-name').value='';el('expense-amount').value='';persistStore();});
+function renderReminders(){const list=el('reminder-list');list.replaceChildren();reminders.forEach(r=>{const row=document.createElement('div');row.className='tool-entry';const label=document.createElement('span');label.textContent=r.text+' · '+new Date(r.time).toLocaleString();const del=document.createElement('button');del.type='button';del.textContent='DELETE';del.addEventListener('click',()=>{reminders=reminders.filter(x=>x.id!==r.id);writeLocal(REMINDER_KEY,reminders);renderReminders();});row.append(label,del);list.append(row);});}
+el('reminder-save').addEventListener('click',()=>{const text=el('reminder-text').value.trim(),time=el('reminder-time').value,when=new Date(time).getTime();if(!text||!time||!Number.isFinite(when)||when<=Date.now()){alert('Enter a reminder and choose a future date and time.');return;}reminders.push({id:Date.now().toString(36),text,time:new Date(when).toISOString(),notified:false});writeLocal(REMINDER_KEY,reminders);el('reminder-text').value='';el('reminder-time').value='';renderReminders();if('Notification'in window&&Notification.permission==='default'){Notification.requestPermission().then(permission=>{if(permission==='granted')el('voice-status').textContent='Reminder notifications are enabled on this browser.';}).catch(()=>{});}});
+function checkReminders(){const now=Date.now();let changed=false;reminders.forEach(r=>{if(!r.notified&&new Date(r.time).getTime()<=now){r.notified=true;changed=true;alert('JARVIS REMINDER: '+r.text);if('Notification'in window&&Notification.permission==='granted')new Notification('JARVIS reminder',{body:r.text});}});if(changed)writeLocal(REMINDER_KEY,reminders);}
+renderStore();renderReminders();checkReminders();setInterval(checkReminders,15000);
+let speechEnabled=localStorage.getItem('jarvis.voice.enabled')!=='false';
+function speak(text){if(!speechEnabled||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);const voices=window.speechSynthesis.getVoices();const preferred=voices.find(v=>/^en/i.test(v.lang)&&/daniel|alex|aaron|fred|male/i.test(v.name));if(preferred)utterance.voice=preferred;utterance.rate=.94;utterance.pitch=.88;window.speechSynthesis.speak(utterance);}
+
+el('speak-toggle').addEventListener('click',()=>{speechEnabled=!speechEnabled;localStorage.setItem('jarvis.voice.enabled',String(speechEnabled));el('speak-toggle').textContent=speechEnabled?'🔈':'🔊';if(!speechEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();});
+el('voice-test').addEventListener('click',()=>{if(!('speechSynthesis'in window)){el('voice-status').textContent='This browser does not support spoken replies.';return;}const test=new SpeechSynthesisUtterance('Good day. JARVIS voice output is operational.');window.speechSynthesis.speak(test);el('voice-status').textContent='Spoken voice test started.';});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){const recognition=new SpeechRecognition();recognition.lang='en-ZM';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>el('mic').classList.add('listening');recognition.onend=()=>el('mic').classList.remove('listening');recognition.onerror=e=>{el('voice-status').textContent='Voice input: '+e.error+'. Check microphone permission and use HTTPS.';};recognition.onresult=e=>{el('message').value=e.results[0][0].transcript;el('message').focus();};el('mic').addEventListener('click',()=>{try{recognition.start();}catch(_){el('voice-status').textContent='Voice recognition is already active.';}});el('voice-status').textContent='Voice input is available. Tap the microphone in Chat and allow microphone access.';}else{el('mic').disabled=true;el('mic').title='Voice input is not supported by this browser';el('voice-status').textContent='This browser does not support speech recognition. Try a supported browser such as Chrome; spoken replies may still work.';}
+
+
+/* Mission Control live status and opening greeting */
+function updateMissionGreeting(){
+ const hour=new Date().getHours();
+ const greeting=hour<12?'Good morning, sir.':hour<18?'Good afternoon, sir.':'Good evening, sir.';
+ const node=document.getElementById('mc-greeting');if(node)node.textContent=greeting;
+}
+function updateMissionReminders(){
+ const now=Date.now(),upcoming=reminders.filter(r=>!r.notified&&new Date(r.time).getTime()>now).sort((a,b)=>new Date(a.time)-new Date(b.time));
+ const count=document.getElementById('mc-reminder-value'),summary=document.getElementById('mc-reminder-summary');
+ if(count)count.textContent=upcoming.length+' active';
+ if(summary)summary.textContent=upcoming.length?upcoming.length+' upcoming · next '+new Date(upcoming[0].time).toLocaleString():'No reminders scheduled';
+}
+async function checkMissionSystems(){
+ const ai=document.getElementById('mc-ai-value'),detail=document.getElementById('mc-ai-detail'),state=document.getElementById('mc-ai-state'),link=document.getElementById('mc-gemini-link');
+ try{
+  const response=await fetch('/api/chat',{method:'GET',cache:'no-store'});
+  const data=await response.json();
+  const online=response.ok&&data.ok===true&&data.configured===true;
+  if(ai)ai.textContent=online?'ONLINE':'UNAVAILABLE';
+  if(detail)detail.textContent=online?'Secure server endpoint and API configuration verified.':'Server endpoint or AI configuration needs attention.';
+  if(link)link.textContent=online?'Connected':'Unavailable';
+  if(state)state.innerHTML='<i class="dot"></i> '+(online?'AI SYSTEM ONLINE':'AI CONNECTION NEEDS ATTENTION');
+ }catch(_){
+  if(ai)ai.textContent='OFFLINE';
+  if(detail)detail.textContent='Could not reach the JARVIS server.';
+  if(link)link.textContent='Offline';
+  if(state)state.innerHTML='<i class="dot"></i> SERVER UNREACHABLE';
+ }
+ const mic=!!(window.SpeechRecognition||window.webkitSpeechRecognition),voice=!!window.speechSynthesis;
+ document.getElementById('mc-mic-value').textContent=mic?'AVAILABLE':'UNSUPPORTED';
+ document.getElementById('mc-mic-detail').textContent=mic?'Browser speech recognition detected.':'Use a browser with speech recognition support.';
+ document.getElementById('mc-voice-value').textContent=voice?'AVAILABLE':'UNSUPPORTED';
+ document.getElementById('mc-voice-detail').textContent=voice?'Browser speech synthesis detected.':'Spoken replies are unavailable in this browser.';
+ updateMissionReminders();
+ const stamp=document.getElementById('mc-updated');if(stamp)stamp.textContent='CHECKED '+new Date().toLocaleTimeString();
+}
+updateMissionGreeting();checkMissionSystems();
+setInterval(updateMissionReminders,15000);
+document.querySelectorAll('[data-tab="mission-control"]').forEach(button=>button.addEventListener('click',checkMissionSystems));
+
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('Offline support unavailable',err)));
+</script></body></html>
