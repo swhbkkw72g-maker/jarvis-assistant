@@ -99,6 +99,24 @@ body{background:radial-gradient(ellipse at 50% 0%,#382513 0%,#17100a 38%,#080706
 .chat-history-item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border:1px solid #8e683b66;border-radius:12px;padding:10px;color:#fff1d6;font-size:12px;margin-top:8px}
 @media(max-width:420px){.chatbox{height:min(72vh,820px);min-height:440px;padding:13px}.bubble{font-size:15px;line-height:1.6}.compose{padding:8px;grid-template-columns:1fr}.compose .composer-tools{justify-content:flex-end}}
 
+
+/* JARVIS Control Room — safe, read-only diagnostics and local change drafts */
+.cr-hero{padding:16px;border:1px solid #b98a4c66;border-radius:18px;background:linear-gradient(145deg,#2b1e12,#120d08);margin:10px 0 16px}
+.cr-hero strong{display:block;color:#f1ca86;font-size:16px;margin-bottom:6px}
+.cr-hero p,.cr-copy{font-size:11px;line-height:1.6;color:#b39a76;margin:0}
+.cr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cr-stat{padding:13px;border:1px solid #b98a4c55;border-radius:13px;background:#17120e;min-width:0}
+.cr-stat small{display:block;color:#b39a76;font-size:9px;letter-spacing:.12em}
+.cr-stat strong{display:block;color:#f1ca86;font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+.cr-results{display:grid;gap:8px;margin-top:12px}
+.cr-result{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px;border:1px solid #8e683b66;border-radius:11px;background:#17120e;font-size:11px}
+.cr-result span{color:#b39a76;text-align:right;max-width:58%;overflow-wrap:anywhere}
+.cr-result b{font-weight:600}
+.cr-editor{width:100%;min-height:150px;resize:vertical;background:#090806;border:1px solid #9a713f88;border-radius:12px;padding:12px;color:#fff1d6;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+.cr-request{min-height:100px;font:13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.cr-warning{border-left:3px solid #e8bd70;padding:9px 11px;background:#24190f;color:#e7c78d;font-size:10px;line-height:1.55;margin-top:10px}
+.cr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cr-empty{font-size:11px;color:#b39a76;padding:10px}
 </style></head><body>
 <div id="jarvis-splash" role="status" aria-live="polite">
   <div class="splash-orbit"><span>J</span></div>
@@ -250,6 +268,43 @@ body{background:radial-gradient(ellipse at 50% -10%,#191919 0%,#080808 48%,#0303
  <p class="mc-note">Mission Control is an overview, not a claim that every fictional JARVIS capability is already connected.</p>
 </section>
 <section class="screen" id="workspace"><div class="section-head"><h2>JARVIS WORKSPACE</h2><span>LOCAL TOOLS</span></div><div class="glass tool-panel"><h3>JN GLOBAL STORE · OVERVIEW</h3><div class="tool-grid"><div class="tool-stat"><small>STOCK ITEMS</small><strong id="stock-count">0</strong></div><div class="tool-stat"><small>UNITS IN STOCK</small><strong id="stock-units">0</strong></div><div class="tool-stat"><small>SALES RECORDED</small><strong id="sales-total">K0.00</strong></div><div class="tool-stat"><small>NET ESTIMATE*</small><strong id="profit-total">K0.00</strong></div></div><p class="tool-note">*Estimated net result: gross profit from recorded sales minus recorded expenses. Data is saved in this browser only.</p></div><div class="glass tool-panel"><h3>ADD / UPDATE STOCK</h3><div class="tool-field"><label for="stock-name">Product name</label><input id="stock-name" maxlength="60" placeholder="e.g. iPhone 13 case"></div><div class="tool-grid"><div class="tool-field"><label for="stock-qty">Quantity</label><input id="stock-qty" type="number" min="0" step="1" placeholder="10"></div><div class="tool-field"><label for="stock-cost">Unit cost (K)</label><input id="stock-cost" type="number" min="0" step="0.01" placeholder="100"></div></div><button class="tool-action" id="stock-save" type="button">SAVE STOCK</button><div class="tool-list" id="stock-list"></div></div><div class="glass tool-panel"><h3>RECORD A SALE</h3><div class="tool-field"><label for="sale-product">Product</label><select id="sale-product"><option value="">Select stock item</option></select></div><div class="tool-grid"><div class="tool-field"><label for="sale-qty">Quantity sold</label><input id="sale-qty" type="number" min="1" step="1" value="1"></div><div class="tool-field"><label for="sale-price">Unit selling price (K)</label><input id="sale-price" type="number" min="0" step="0.01" placeholder="250"></div></div><button class="tool-action" id="sale-save" type="button">RECORD SALE</button><p class="tool-note" id="sale-status" aria-live="polite"></p></div><div class="glass tool-panel"><h3>RECORD EXPENSE</h3><div class="tool-grid"><div class="tool-field"><label for="expense-name">Description</label><input id="expense-name" maxlength="60" placeholder="Transport / packaging"></div><div class="tool-field"><label for="expense-amount">Amount (K)</label><input id="expense-amount" type="number" min="0" step="0.01" placeholder="50"></div></div><button class="tool-action secondary" id="expense-save" type="button">ADD EXPENSE</button><div class="tool-stat" style="margin-top:10px"><small>RECORDED EXPENSES</small><strong id="expense-total">K0.00</strong></div></div><div class="glass tool-panel"><h3>REMINDERS</h3><div class="tool-field"><label for="reminder-text">What should JARVIS remind you?</label><input id="reminder-text" maxlength="120" placeholder="Call supplier"></div><div class="tool-field"><label for="reminder-time">Date and time</label><input id="reminder-time" type="datetime-local"></div><button class="tool-action" id="reminder-save" type="button">SAVE REMINDER</button><div class="tool-list" id="reminder-list"></div><p class="tool-note">Reminders are stored on this device. Alerts are most reliable while this page is open; background delivery is not guaranteed by the browser.</p></div><div class="glass tool-panel"><h3>VOICE SYSTEM</h3><p class="tool-note" id="voice-status">Voice input depends on browser support. Spoken replies can be enabled in Chat.</p><button class="tool-action secondary" type="button" id="voice-test">TEST SPOKEN VOICE</button></div></section>
+
+<section class="screen" id="control-room">
+ <div class="section-head"><h2>JARVIS CONTROL ROOM</h2><span>MAINTENANCE</span></div>
+ <div class="cr-hero"><strong>System oversight &amp; controlled updates</strong><p>Inspect the running app, collect a diagnostic report and prepare repair requests. This first version is read-only: it does not execute pasted code or change the live deployment.</p></div>
+ <div class="section-head"><h2>LIVE DIAGNOSTICS</h2><span id="cr-last-run">NOT RUN YET</span></div>
+ <div class="cr-grid">
+  <div class="cr-stat"><small>APPLICATION</small><strong id="cr-app-state">READY TO CHECK</strong></div>
+  <div class="cr-stat"><small>AI ENDPOINT</small><strong id="cr-api-state">NOT CHECKED</strong></div>
+  <div class="cr-stat"><small>HOME ORB</small><strong id="cr-orb-state">NOT CHECKED</strong></div>
+  <div class="cr-stat"><small>SERVICE WORKER</small><strong id="cr-sw-state">NOT CHECKED</strong></div>
+ </div>
+ <div class="cr-actions"><button class="tool-action" type="button" id="cr-run-audit">RUN DIAGNOSTICS</button><button class="tool-action secondary" type="button" id="cr-export-audit">EXPORT REPORT</button></div>
+ <div class="cr-results" id="cr-results" aria-live="polite"><div class="cr-empty">Run diagnostics to inspect this browser and the JARVIS app.</div></div>
+ <div class="glass tool-panel">
+  <h3>REPAIR REQUESTS</h3>
+  <p class="cr-copy">Describe the behaviour you want corrected. The request is saved on this device so it can be reviewed during the audit.</p>
+  <div class="tool-field"><label for="cr-request">What should be fixed?</label><textarea class="cr-editor cr-request" id="cr-request" maxlength="4000" placeholder="Example: Keep the user on the Home screen after sending a message, and show the reply there."></textarea></div>
+  <button class="tool-action" type="button" id="cr-save-request">SAVE REPAIR REQUEST</button>
+  <p class="tool-note" id="cr-request-status" aria-live="polite">No repair request saved yet.</p>
+ </div>
+ <div class="glass tool-panel">
+  <h3>CODE PROPOSAL WORKSPACE</h3>
+  <p class="cr-copy">Keep a code snippet or proposed change here for review. Saving creates a local draft only; it does not run code, write to GitHub or publish an update.</p>
+  <div class="tool-field"><label for="cr-code-title">Change title</label><input id="cr-code-title" maxlength="100" placeholder="Short description of the change"></div>
+  <div class="tool-field"><label for="cr-code">Proposed code / notes</label><textarea class="cr-editor" id="cr-code" spellcheck="false" placeholder="Paste a proposed code change or technical notes here…"></textarea></div>
+  <div class="cr-actions"><button class="tool-action" type="button" id="cr-save-code">SAVE LOCAL DRAFT</button><button class="tool-action secondary" type="button" id="cr-clear-code">CLEAR EDITOR</button></div>
+  <p class="tool-note" id="cr-code-status" aria-live="polite">No code draft saved yet.</p>
+ </div>
+ <div class="glass tool-panel">
+  <h3>UPDATE &amp; RECOVERY POLICY</h3>
+  <div class="mc-line"><b>Change workflow</b><span>Inspect → propose → test preview → approve</span></div>
+  <div class="mc-line"><b>Production publishing</b><span>Not enabled from this screen</span></div>
+  <div class="mc-line"><b>Version history</b><span>GitHub commits remain the source of truth</span></div>
+  <div class="mc-line"><b>Recovery</b><span>Use a known-good deployment / commit rollback</span></div>
+  <p class="cr-warning">Never paste API keys, passwords, access tokens or private credentials into this workspace. Do not execute unreviewed code. Production updates require a separate tested preview and your explicit approval.</p>
+ </div>
+</section>
 <section class="screen" id="more">
  <div class="more-head"><button class="round-control" id="drawer-open" type="button" aria-label="Open menu">☰</button><h2>Explore JARVIS</h2><button class="round-control" type="button" data-go="settings" aria-label="Settings">⚙</button></div>
  <div class="more-grid">
@@ -258,6 +313,7 @@ body{background:radial-gradient(ellipse at 50% -10%,#191919 0%,#080808 48%,#0303
   <button class="more-card" type="button" data-more="images"><span class="more-icon">▧</span><strong>Images</strong><small>Image creation workspace</small></button>
   <button class="more-card" type="button" data-more="scheduled"><span class="more-icon">◷</span><strong>Scheduled</strong><small>Reminders and tasks</small></button>
   <button class="more-card" type="button" data-more="codex"><span class="more-icon">⌘</span><strong>Codex</strong><small>Code and app development</small></button>
+  <button class="more-card" type="button" data-go="control-room"><span class="more-icon">⚙</span><strong>Control Room</strong><small>Audit, diagnostics and safe update drafts</small></button>
   <button class="more-card" type="button" data-more="plugins"><span class="more-icon">⟳</span><strong>Plugins</strong><small>Connected tools and services</small></button>
   <button class="more-card" type="button" data-more="finance"><span class="more-icon">＄</span><strong>Finance</strong><small>Sales and money overview</small></button>
   <button class="more-card" type="button" data-more="health"><span class="more-icon">♡</span><strong>Health</strong><small>Personal wellness workspace</small></button>
@@ -292,6 +348,7 @@ body{background:radial-gradient(ellipse at 50% -10%,#191919 0%,#080808 48%,#0303
  <div class="drawer-brand">J.A.R.V.I.S.</div>
  <button class="drawer-link" data-go="home">⌂ <span>Home</span></button>
  <button class="drawer-link" data-go="mission-control">✧ <span>Mission Control</span></button>
+ <button class="drawer-link" data-go="control-room">⚙ <span>Control Room</span></button>
  <button class="drawer-link" data-go="more">▦ <span>Explore tools</span></button>
  <div class="drawer-label">PINNED</div>
  <button class="drawer-link" data-go="workspace">▰ <span>JN Global Store</span></button>
@@ -347,7 +404,7 @@ remote:['Remote access','Remote device control is not connected yet. This space 
 };
 document.querySelectorAll('[data-more]').forEach(button=>button.addEventListener('click',()=>{const panel=document.getElementById('more-detail'),title=document.getElementById('more-detail-title'),copy=document.getElementById('more-detail-copy');const info=moreInfo[button.dataset.more];if(!info)return;title.textContent=info[0];copy.textContent=info[1];panel.classList.add('open');if(button.dataset.more==='scheduled')setTimeout(()=>go('mission-control'),900);if(button.dataset.more==='finance')setTimeout(()=>go('workspace'),900);}));
 document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>{closeJarvisDrawer();}));
-document.getElementById('more-search-input').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.target.value.trim().toLowerCase();if(!q)return;if(q.includes('chat')||q.includes('conversation'))go('chat');else if(q.includes('store')||q.includes('project')||q.includes('sale'))go('workspace');else if(q.includes('memory')||q.includes('setting')||q.includes('voice'))go('settings');else if(q.includes('mission')||q.includes('status'))go('mission-control');}});
+document.getElementById('more-search-input').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.target.value.trim().toLowerCase();if(!q)return;if(q.includes('chat')||q.includes('conversation'))go('chat');else if(q.includes('store')||q.includes('project')||q.includes('sale'))go('workspace');else if(q.includes('memory')||q.includes('setting')||q.includes('voice'))go('settings');else if(q.includes('control room')||q.includes('audit')||q.includes('diagnostic'))go('control-room');else if(q.includes('mission')||q.includes('status'))go('mission-control');}});
 
 /* Siri-style home controls: text and voice route through the existing Gemini chat. */
 function setHomeGreeting(){const h=new Date().getHours();const n=document.getElementById('home-greeting');if(n)n.textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Mr James.';}
@@ -557,6 +614,57 @@ async function checkMissionSystems(){
 updateMissionGreeting();checkMissionSystems();
 setInterval(updateMissionReminders,15000);
 document.querySelectorAll('[data-tab="mission-control"]').forEach(button=>button.addEventListener('click',checkMissionSystems));
+
+
+/* JARVIS Control Room — browser-side diagnostics and safe local drafts */
+const CR_AUDIT_KEY='jarvis.control-room.audit.v1',CR_REQUEST_KEY='jarvis.control-room.request.v1',CR_CODE_KEY='jarvis.control-room.code-draft.v1';
+let crLastReport=null;
+function crResult(label,value){const row=document.createElement('div');row.className='cr-result';const name=document.createElement('b');name.textContent=label;const detail=document.createElement('span');detail.textContent=value;row.append(name,detail);return row;}
+async function runControlRoomAudit(){
+ const results=document.getElementById('cr-results'),run=document.getElementById('cr-run-audit');
+ if(!results)return;
+ run.disabled=true;run.textContent='CHECKING…';results.replaceChildren();
+ const checks=[];const add=(name,value)=>checks.push({name,value});
+ add('Application shell',document.querySelector('main')?'Loaded':'Main element missing');
+ add('Chat screen',document.getElementById('chat')?'Present':'Missing');
+ const orb=document.querySelector('#home .siri-orb-wrap');let orbState='Missing';
+ if(orb){const rect=orb.getBoundingClientRect(),style=getComputedStyle(orb);orbState=(style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0)?'Present and visible':'Present but hidden or zero-size';}
+ document.getElementById('cr-app-state').textContent='LOADED';
+ document.getElementById('cr-orb-state').textContent=orbState.toUpperCase();
+ add('Home orb',orbState);
+ add('Home composer',document.getElementById('home-form')&&document.getElementById('home-message')?'Present':'Missing');
+ add('Home send behaviour','Current source routes submissions to the Chat screen');
+ add('Browser network',navigator.onLine?'Online':'Offline');
+ add('Voice input',('SpeechRecognition'in window||'webkitSpeechRecognition'in window)?'Browser API available':'Not detected');
+ add('Voice output',('speechSynthesis'in window)?'Browser API available':'Not detected');
+ let storage='Unavailable';try{const k='jarvis.cr.probe';localStorage.setItem(k,'ok');storage=localStorage.getItem(k)==='ok'?'Available':'Write/read failed';localStorage.removeItem(k);}catch(_){}
+ add('Local storage',storage);
+ let sw='Not supported';try{if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.getRegistration();sw=reg?(reg.active?'Registered and active':'Registered; no active worker'):'Not registered';}}catch(e){sw='Check failed: '+e.message;}
+ document.getElementById('cr-sw-state').textContent=sw.toUpperCase();
+ add('Service worker',sw);
+ let api='Not checked';try{const response=await fetch('/api/chat',{method:'GET',cache:'no-store'});const data=await response.json().catch(()=>({}));api=response.ok&&data.ok===true?(data.configured===true?'Health endpoint OK; provider configuration present':'Health endpoint OK; provider not configured'):'HTTP '+response.status+' from health endpoint';}catch(e){api='Request failed: '+e.message;}
+ document.getElementById('cr-api-state').textContent=api.toUpperCase().slice(0,42);
+ add('AI API health',api+' (health check only; does not test a real model reply)');
+ const report={created_at:new Date().toISOString(),url:location.href,user_agent:navigator.userAgent,checks};
+ crLastReport=report;try{localStorage.setItem(CR_AUDIT_KEY,JSON.stringify(report));}catch(_){}
+ checks.forEach(item=>results.append(crResult(item.name,item.value)));
+ document.getElementById('cr-last-run').textContent='CHECKED '+new Date().toLocaleTimeString();
+ run.disabled=false;run.textContent='RUN DIAGNOSTICS';
+}
+document.getElementById('cr-run-audit')?.addEventListener('click',runControlRoomAudit);
+document.getElementById('cr-export-audit')?.addEventListener('click',()=>{
+ if(!crLastReport){try{crLastReport=JSON.parse(localStorage.getItem(CR_AUDIT_KEY)||'null');}catch(_){}}
+ if(!crLastReport){document.getElementById('cr-last-run').textContent='RUN DIAGNOSTICS FIRST';return;}
+ const blob=new Blob([JSON.stringify(crLastReport,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jarvis-control-room-audit.json';a.click();URL.revokeObjectURL(url);
+});
+const crRequest=document.getElementById('cr-request'),crCode=document.getElementById('cr-code'),crCodeTitle=document.getElementById('cr-code-title');
+try{const saved=JSON.parse(localStorage.getItem(CR_REQUEST_KEY)||'null');if(saved&&typeof saved.text==='string'){crRequest.value=saved.text;document.getElementById('cr-request-status').textContent='Saved locally · '+new Date(saved.saved_at).toLocaleString();}}catch(_){}
+try{const saved=JSON.parse(localStorage.getItem(CR_CODE_KEY)||'null');if(saved){crCode.value=saved.code||'';crCodeTitle.value=saved.title||'';document.getElementById('cr-code-status').textContent='Local draft restored · '+new Date(saved.saved_at).toLocaleString();}}catch(_){}
+document.getElementById('cr-save-request')?.addEventListener('click',()=>{const text=crRequest.value.trim(),status=document.getElementById('cr-request-status');if(!text){status.textContent='Write a repair request first.';return;}try{const item={text,saved_at:new Date().toISOString()};localStorage.setItem(CR_REQUEST_KEY,JSON.stringify(item));status.textContent='Repair request saved on this device.';}catch(_){status.textContent='Could not save: browser storage is unavailable.';}});
+document.getElementById('cr-save-code')?.addEventListener('click',()=>{const code=crCode.value,title=crCodeTitle.value.trim(),status=document.getElementById('cr-code-status');if(!code.trim()){status.textContent='Add code or notes before saving.';return;}try{localStorage.setItem(CR_CODE_KEY,JSON.stringify({title,code,saved_at:new Date().toISOString()}));status.textContent='Local draft saved. No code was executed or published.';}catch(_){status.textContent='Could not save: browser storage is unavailable.';}});
+document.getElementById('cr-clear-code')?.addEventListener('click',()=>{if(!confirm('Clear the code proposal editor?'))return;crCode.value='';crCodeTitle.value='';document.getElementById('cr-code-status').textContent='Editor cleared. Previously saved draft remains in local storage.';});
+document.querySelectorAll('[data-go="control-room"]').forEach(button=>button.addEventListener('click',()=>{setTimeout(()=>{if(!crLastReport)runControlRoomAudit();},100);}));
+document.querySelectorAll('[data-tab="mission-control"]').forEach(button=>button.addEventListener('click',()=>{}));
 
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('Offline support unavailable',err)));
 </script></body></html>
