@@ -13,14 +13,15 @@ This branch prepares the existing JARVIS interface for a Capacitor iOS applicati
 ## Build prerequisites
 
 - Node.js 24 or later and npm.
-- Xcode on a Mac for compiling, signing, and installing the iOS app. An iPhone or Safari alone cannot compile an iOS binary.
+- GitHub Actions macOS runner with Xcode for cloud simulator builds.
+- Xcode on a Mac is still needed for interactive local development. A signed device build also needs Apple signing credentials and a valid provisioning profile.
 - A publicly reachable HTTPS JARVIS backend that permits the native app origin.
 
 ## Commands
 
 ```sh
 npm install
-JARVIS_API_BASE=https://YOUR-JARVIS-BACKEND npm run build
+JARVIS_API_BASE=https://YOUR-JARVIS-BACKEND npm run build:native
 npm run cap:add:ios
 npm run cap:sync
 npm run cap:open:ios
@@ -28,15 +29,18 @@ npm run cap:open:ios
 
 Do not put `GEMINI_API_KEY` in `JARVIS_API_BASE`, source code, or the app bundle.
 
+## Cloud iOS build
+
+The `.github/workflows/ios-simulator.yml` workflow runs on the `native-app-foundation` and `feature/ios-hands-free-activation` branches. It generates the Capacitor iOS project on a GitHub-hosted macOS runner, adds the Siri App Intent source to the generated App target, sets the microphone and speech-recognition usage descriptions, compiles an iOS Simulator build, and uploads a short-lived simulator artifact.
+
+A successful simulator build verifies compilation, not installation on a physical iPhone. The simulator artifact cannot be installed on a physical iPhone.
+
 ## Release status
 
-This is the foundation only. A native build is not yet compiled, signed, installed, or submitted to the App Store. Before the first iOS build, the backend's CORS allowlist and the app's backend URL must be configured and tested. The Windows desktop target will be added as a separate platform using the same backend and shared application architecture.
+The native app foundation is not yet signed, installed on a physical iPhone, or submitted to the App Store. Before release, the backend's CORS allowlist and app backend URL must be configured and tested. A physical-device installation requires an appropriate Apple signing and provisioning route. The Windows desktop target will be added as a separate platform using the same backend and shared application architecture.
 
+## Voice activation
 
-## Voice activation implementation
-
-The first native Siri entry point is in `native/ios/JarvisVoiceIntents.swift`. Follow `native/ios/README.md` to add it to the generated Xcode App target and configure the microphone/speech usage descriptions.
+The first native Siri entry point is in `native/ios/JarvisVoiceIntents.swift`. The cloud workflow adds it to the generated Xcode App target. The local Xcode setup instructions are in `native/ios/README.md`.
 
 This first step provides a Siri phrase such as **“Siri, talk to JARVIS”** that opens the app. It does not provide an always-listening custom “Hey JARVIS” hotword while the app is backgrounded or the iPhone is locked. Foreground custom wake-word detection remains a separate implementation task and must only run after the user enables it and grants microphone permission.
-
-The App Intent has not yet been compiled or tested on a physical iPhone. A Mac with Xcode is required for that verification.
