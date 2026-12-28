@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - native-app-foundation
+      - feature/ios-hands-free-activation
     paths:
       - "index.html"
       - "api/**"
@@ -12,6 +13,8 @@ on:
       - "package.json"
       - "capacitor.config.ts"
       - "scripts/**"
+      - "native/ios/**"
+      - "NATIVE-APP.md"
       - ".github/workflows/ios-simulator.yml"
   workflow_dispatch:
 
@@ -44,6 +47,30 @@ jobs:
 
       - name: Sync iOS project
         run: npx cap sync ios
+
+      - name: Add JARVIS Siri App Intent to the Xcode target
+        run: |
+          gem install xcodeproj --no-document
+          ruby <<'RUBY'
+          require 'xcodeproj'
+
+          project = Xcodeproj::Project.open('ios/App/App.xcodeproj')
+          target = project.targets.find { |item| item.name == 'App' }
+          abort 'Could not find the Capacitor App target.' unless target
+
+          source_path = File.expand_path('native/ios/JarvisVoiceIntents.swift')
+          file_ref = project.main_group.new_file(source_path)
+          target.add_file_references([file_ref])
+
+          target.build_configurations.each do |config|
+            config.build_settings['INFOPLIST_KEY_NSMicrophoneUsageDescription'] =
+              'JARVIS uses the microphone only when you enable voice mode.'
+            config.build_settings['INFOPLIST_KEY_NSSpeechRecognitionUsageDescription'] =
+              'JARVIS uses speech recognition to transcribe your voice commands when voice mode is enabled.'
+          end
+
+          project.save
+          RUBY
 
       - name: Compile for iOS Simulator
         run: |
