@@ -359,7 +359,7 @@ body{background:radial-gradient(ellipse at 50% -10%,#191919 0%,#080808 48%,#0303
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
 <script>
 const screens=[...document.querySelectorAll('.screen')],nav=[...document.querySelectorAll('[data-tab]')];
-function go(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));nav.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});}
+function go(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));const activeTab=id==='control-room'?'mission-control':id;nav.forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));window.scrollTo({top:0,behavior:'smooth'});}
 nav.forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 
 /* Reference-inspired navigation, library/tools panels and conversation drawer */
