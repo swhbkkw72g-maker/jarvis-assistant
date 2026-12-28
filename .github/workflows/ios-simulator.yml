@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   build-ios-simulator:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       JARVIS_API_BASE: https://jarvis-assistant-git-native-app-foundation-jarvis-06e9.vercel.app
