@@ -628,7 +628,7 @@ async function runControlRoomAudit(){
  add('Application shell',document.querySelector('main')?'Loaded':'Main element missing');
  add('Chat screen',document.getElementById('chat')?'Present':'Missing');
  const orb=document.querySelector('#home .siri-orb-wrap');let orbState='Missing';
- if(orb){const rect=orb.getBoundingClientRect(),style=getComputedStyle(orb);orbState=(style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0)?'Present and visible':'Present but hidden or zero-size';}
+ if(orb){const home=document.getElementById('home');if(home&&!home.classList.contains('active'))orbState='Present in Home screen (Home is inactive during this audit)';else{const rect=orb.getBoundingClientRect(),style=getComputedStyle(orb);orbState=(style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0)?'Present and visible':'Present but hidden or zero-size';}}
  document.getElementById('cr-app-state').textContent='LOADED';
  document.getElementById('cr-orb-state').textContent=orbState.toUpperCase();
  add('Home orb',orbState);
