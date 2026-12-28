@@ -215,6 +215,10 @@ body{background:radial-gradient(ellipse at 50% -10%,#191919 0%,#080808 48%,#0303
 /* Orb visibility guard: reserve a fixed mobile layout box so flex sizing cannot collapse it. */
 #home .home-open-space > .siri-orb-wrap{display:grid!important;place-items:center!important;width:220px!important;height:220px!important;min-width:220px!important;min-height:220px!important;max-width:220px!important;max-height:220px!important;flex:0 0 220px!important;opacity:1!important;visibility:visible!important;position:relative!important;z-index:2!important}
 #home .home-open-space > .siri-orb-wrap > .siri-orb{display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;opacity:1!important;visibility:visible!important}
+/* Force the orb itself to render as a circular gold surface on iOS Safari. */
+#home .home-open-space > .siri-orb-wrap > .siri-orb{box-sizing:border-box!important;border-radius:50%!important;overflow:hidden!important;background-color:#8b4b20!important;background-image:radial-gradient(circle at 34% 28%,#fff1c8 0%,#e7b75e 12%,#b76b2d 31%,#24150f 64%,#090909 88%)!important;border:1px solid #f3cb84!important;box-shadow:inset -18px -22px 45px #000b,inset 12px 10px 32px #ffe8b266,0 0 42px #e2a34c88!important}
+#home .home-open-space > .siri-orb-wrap > .siri-orb:before,#home .home-open-space > .siri-orb-wrap > .siri-orb:after{border-radius:50%!important;}
+
 
 </style><div class="app"><header class="top"><div><div class="brand">J.A.R.V.I.S.</div><div class="subbrand">PERSONAL INTELLIGENCE SYSTEM</div></div><div class="top-right"><i class="dot"></i> INTERFACE ONLINE</div></header><main>
 <section class="screen active" id="home">
