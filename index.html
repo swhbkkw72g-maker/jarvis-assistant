@@ -212,6 +212,10 @@ body{background:radial-gradient(ellipse at 50% -10%,#191919 0%,#080808 48%,#0303
 .home-chat-compose .home-send{background:#e8bd70;color:#17100a;font-size:22px}
 @media(max-width:420px){.home-conversation{min-height:calc(100dvh - 174px)}.home-open-space{min-height:350px}.home-voice-prompt{font-size:17px}}
 
+/* Orb visibility guard: reserve a fixed mobile layout box so flex sizing cannot collapse it. */
+#home .home-open-space > .siri-orb-wrap{display:grid!important;place-items:center!important;width:220px!important;height:220px!important;min-width:220px!important;min-height:220px!important;max-width:220px!important;max-height:220px!important;flex:0 0 220px!important;opacity:1!important;visibility:visible!important;position:relative!important;z-index:2!important}
+#home .home-open-space > .siri-orb-wrap > .siri-orb{display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;opacity:1!important;visibility:visible!important}
+
 </style><div class="app"><header class="top"><div><div class="brand">J.A.R.V.I.S.</div><div class="subbrand">PERSONAL INTELLIGENCE SYSTEM</div></div><div class="top-right"><i class="dot"></i> INTERFACE ONLINE</div></header><main>
 <section class="screen active" id="home">
 <div class="home-conversation">
