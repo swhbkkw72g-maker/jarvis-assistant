@@ -20,8 +20,8 @@ struct JarvisAppShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: TalkToJarvisIntent(),
             phrases: [
-                "Talk to JARVIS with \\(.applicationName)",
-                "Open JARVIS with \\(.applicationName)"
+                "Talk to JARVIS with \(.applicationName)",
+                "Open JARVIS with \(.applicationName)"
             ],
             shortTitle: "Talk to JARVIS",
             systemImageName: "waveform"
