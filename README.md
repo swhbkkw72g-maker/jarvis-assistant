@@ -57,3 +57,10 @@ Both tables must retain row-level security and user-scoped policies. Do not disa
 - The browser uses a Supabase publishable key and user-scoped RLS; it must never receive a service-role key.
 - The Gemini credential remains on the Vercel server.
 - Keep authentication and data access policies enabled. Review provider quotas and server-side abuse protection before making the endpoint broadly public.
+
+
+## JARVIS Control Room
+
+The Control Room is a maintenance workspace inside the app. Its first version provides browser-side diagnostics for the app shell, Home orb, navigation surfaces, local storage, browser voice APIs, service-worker registration, network state, and the `/api/chat` health endpoint. The API health check verifies endpoint/configuration status only; it does not prove that a real model response succeeds.
+
+Repair requests and code proposals are saved locally in the current browser as drafts. The editor does not execute code, write to GitHub, or deploy changes. Production publishing remains a separate controlled workflow: inspect the change, test a Vercel preview, obtain explicit approval, then promote; GitHub commits and Vercel deployments remain the authoritative version history and rollback path.
