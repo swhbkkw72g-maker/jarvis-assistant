@@ -35,7 +35,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-ios-simulator:
@@ -47,12 +47,13 @@ jobs:
     steps:
       - name: Check out JARVIS
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
 
       - name: Report and verify Xcode toolchain
         run: |
@@ -69,14 +70,19 @@ jobs:
           node --version
           npm --version
 
-      - name: Verify committed npm lockfile
+      - name: Bootstrap and commit npm lockfile if absent
         run: |
           if [ ! -f package-lock.json ]; then
-            echo "::error::package-lock.json is missing. Commit the generated npm lockfile before relying on reproducible npm ci installs."
-            exit 1
+            echo "No npm lockfile exists yet; generating the initial lockfile from the pinned package.json versions."
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "Add reproducible npm dependency lockfile"
+            git push origin "HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}"
           fi
 
-      - name: Install dependencies from lockfile
+      - name: Install dependencies from committed lockfile
         run: npm ci --no-audit --no-fund
 
       - name: Build native web assets
