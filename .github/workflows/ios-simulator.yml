@@ -19,7 +19,6 @@ on:
   push:
     branches:
       - native-app-foundation
-      - feature/ios-hands-free-activation
     paths:
       - "index.html"
       - "api/**"
