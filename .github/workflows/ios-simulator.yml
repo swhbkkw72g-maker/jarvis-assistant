@@ -33,8 +33,10 @@ on:
       - ".github/workflows/ios-simulator.yml"
   workflow_dispatch:
 
+# The simulator build only needs to read the repository. It must never
+# push generated files or change the PR branch from inside CI.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-ios-simulator:
@@ -69,19 +71,23 @@ jobs:
           node --version
           npm --version
 
-      - name: Bootstrap and commit npm lockfile if absent
+      # The feature branch currently has no committed package-lock.json.
+      # Create one in the ephemeral runner, then use npm ci for this build.
+      # The generated lockfile is uploaded with the artifact for review;
+      # CI does not push it back to the branch or require write permissions.
+      - name: Prepare npm lockfile when missing
         run: |
           if [ ! -f package-lock.json ]; then
-            echo "No npm lockfile exists yet; generating the initial lockfile from the pinned package.json versions."
+            echo "Generating a temporary lockfile from the exact direct dependency versions in package.json."
             npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "Add reproducible npm dependency lockfile"
-            git push origin "HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}"
           fi
+          test -s package-lock.json || {
+            echo "::error::npm lockfile was not generated."
+            exit 1
+          }
+          shasum -a 256 package-lock.json
 
-      - name: Install dependencies from committed lockfile
+      - name: Install dependencies from lockfile
         run: npm ci --no-audit --no-fund
 
       - name: Build native web assets
@@ -169,12 +175,13 @@ jobs:
           cd "$RUNNER_TEMP/JARVIS-DerivedData/Build/Products/Debug-iphonesimulator"
           /usr/bin/zip -r "$GITHUB_WORKSPACE/JARVIS-iOS-Simulator.zip" App.app
 
-      - name: Upload simulator build and diagnostic log
+      - name: Upload simulator build, lockfile, and diagnostic log
         uses: actions/upload-artifact@v4
         with:
           name: JARVIS-iOS-Simulator
           path: |
             JARVIS-iOS-Simulator.zip
+            package-lock.json
             ${{ runner.temp }}/JARVIS-xcodebuild.log
           if-no-files-found: error
           retention-days: 7
