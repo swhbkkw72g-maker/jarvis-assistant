@@ -13,7 +13,7 @@ This branch prepares the existing JARVIS interface for a Capacitor iOS applicati
 ## Build prerequisites
 
 - Node.js 24 or later and npm.
-- GitHub Actions macOS runner with Xcode for cloud simulator builds.
+- GitHub Actions macOS runner with Xcode 27 for cloud simulator builds.
 - Xcode on a Mac is still needed for interactive local development. A signed device build also needs Apple signing credentials and a valid provisioning profile.
 - A publicly reachable HTTPS JARVIS backend that permits the native app origin.
 
@@ -31,7 +31,9 @@ Do not put `GEMINI_API_KEY` in `JARVIS_API_BASE`, source code, or the app bundle
 
 ## Cloud iOS build
 
-The `.github/workflows/ios-simulator.yml` workflow runs on the `native-app-foundation` and `feature/ios-hands-free-activation` branches. It generates the Capacitor iOS project on a GitHub-hosted macOS runner, adds the Siri App Intent source to the generated App target, sets the microphone and speech-recognition usage descriptions, compiles an iOS Simulator build, and uploads a short-lived simulator artifact.
+The `.github/workflows/ios-simulator.yml` workflow runs for pull requests targeting `native-app-foundation`, pushes to that branch, and manual dispatches. It uses the GitHub-hosted `xcode-27` runner, generates the Capacitor iOS project, adds the Siri App Intent source to the generated App target, sets the microphone and speech-recognition usage descriptions, compiles an iOS Simulator build, and uploads the simulator artifact and diagnostic log.
+
+The feature branch currently has no committed `package-lock.json`. Until a reviewed lockfile is committed, CI generates a temporary lockfile from the exact direct dependency versions in `package.json`, installs from that lockfile with `npm ci`, and uploads the generated lockfile for review. CI has read-only repository permissions and never pushes generated files back to the branch.
 
 A successful simulator build verifies compilation, not installation on a physical iPhone. The simulator artifact cannot be installed on a physical iPhone.
 
