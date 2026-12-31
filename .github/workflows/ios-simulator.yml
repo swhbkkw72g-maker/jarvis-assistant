@@ -60,7 +60,7 @@ jobs:
           echo "=== Selected Xcode ==="
           xcode-select -p
           xcodebuild -version
-          xcodebuild -version | grep -E '^Xcode 27\\.' || {
+          xcodebuild -version | grep -E '^Xcode 27\.' || {
             echo "::error::Capacitor 9 requires Xcode 27.0 or later; this runner is not using Xcode 27."
             exit 1
           }
