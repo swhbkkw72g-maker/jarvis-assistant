@@ -1,6 +1,21 @@
 name: JARVIS iOS Simulator Build
 
 on:
+  pull_request:
+    branches:
+      - native-app-foundation
+    paths:
+      - "index.html"
+      - "api/**"
+      - "icon.svg"
+      - "manifest.webmanifest"
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.ts"
+      - "scripts/**"
+      - "native/ios/**"
+      - "NATIVE-APP.md"
+      - ".github/workflows/ios-simulator.yml"
   push:
     branches:
       - native-app-foundation
@@ -10,31 +25,70 @@ on:
       - "icon.svg"
       - "manifest.webmanifest"
       - "package.json"
+      - "package-lock.json"
       - "capacitor.config.ts"
       - "scripts/**"
+      - "native/ios/**"
+      - "NATIVE-APP.md"
       - ".github/workflows/ios-simulator.yml"
   workflow_dispatch:
 
+# The simulator build only needs to read the repository. It must never
+# push generated files or change the PR branch from inside CI.
 permissions:
   contents: read
 
 jobs:
   build-ios-simulator:
-    runs-on: macos-latest
-    timeout-minutes: 30
+    runs-on: xcode-27
+    timeout-minutes: 45
     env:
       JARVIS_API_BASE: https://jarvis-assistant-git-native-app-foundation-jarvis-06e9.vercel.app
+      XCODEPROJ_VERSION: 1.27.0
     steps:
       - name: Check out JARVIS
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Report and verify Xcode toolchain
+        run: |
+          echo "=== Selected Xcode ==="
+          xcode-select -p
+          xcodebuild -version
+          xcodebuild -version | grep -E '^Xcode 27\.' || {
+            echo "::error::Capacitor 9 requires Xcode 27.0 or later; this runner is not using Xcode 27."
+            exit 1
+          }
+          echo "=== macOS ==="
+          sw_vers
+          echo "=== Node / npm ==="
+          node --version
+          npm --version
+
+      # The feature branch currently has no committed package-lock.json.
+      # Create one in the ephemeral runner, then use npm ci for this build.
+      # The generated lockfile is uploaded with the artifact for review;
+      # CI does not push it back to the branch or require write permissions.
+      - name: Prepare npm lockfile when missing
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "Generating a temporary lockfile from the exact direct dependency versions in package.json."
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          fi
+          test -s package-lock.json || {
+            echo "::error::npm lockfile was not generated."
+            exit 1
+          }
+          shasum -a 256 package-lock.json
+
+      - name: Install dependencies from lockfile
+        run: npm ci --no-audit --no-fund
 
       - name: Build native web assets
         run: npm run build:native
@@ -45,8 +99,48 @@ jobs:
       - name: Sync iOS project
         run: npx cap sync ios
 
+      - name: Add and verify JARVIS Siri App Intent in the Xcode target
+        run: |
+          gem install xcodeproj --no-document --version "$XCODEPROJ_VERSION"
+          ruby <<'RUBY'
+          require 'xcodeproj'
+
+          project = Xcodeproj::Project.open('ios/App/App.xcodeproj')
+          target = project.targets.find { |item| item.name == 'App' }
+          abort 'Could not find the Capacitor App target.' unless target
+
+          source_path = File.expand_path('native/ios/JarvisVoiceIntents.swift')
+          abort "Swift source file is missing: #{source_path}" unless File.file?(source_path)
+
+          file_ref = project.files.find do |ref|
+            ref.path == 'JarvisVoiceIntents.swift' ||
+              ref.real_path.to_s == source_path
+          end
+          file_ref ||= project.main_group.new_file(source_path)
+
+          unless target.source_build_phase.files_references.include?(file_ref)
+            target.add_file_references([file_ref])
+          end
+
+          target.build_configurations.each do |config|
+            config.build_settings['INFOPLIST_KEY_NSMicrophoneUsageDescription'] =
+              'JARVIS uses the microphone only when you enable voice mode.'
+            config.build_settings['INFOPLIST_KEY_NSSpeechRecognitionUsageDescription'] =
+              'JARVIS uses speech recognition to transcribe your voice commands when voice mode is enabled.'
+          end
+
+          project.save
+
+          unless target.source_build_phase.files_references.include?(file_ref)
+            abort 'JarvisVoiceIntents.swift is not in the App target Compile Sources phase.'
+          end
+
+          puts 'Verified: JarvisVoiceIntents.swift is in the App target Compile Sources phase.'
+          RUBY
+
       - name: Compile for iOS Simulator
         run: |
+          set -o pipefail
           xcodebuild \
             -project ios/App/App.xcodeproj \
             -scheme App \
@@ -55,17 +149,39 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/JARVIS-DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            build | tee "$RUNNER_TEMP/JARVIS-xcodebuild.log"
+
+      - name: Verify built app and microphone privacy descriptions
+        run: |
+          APP_PATH="$RUNNER_TEMP/JARVIS-DerivedData/Build/Products/Debug-iphonesimulator/App.app"
+          PLIST="$APP_PATH/Info.plist"
+          test -d "$APP_PATH" || { echo "::error::App.app was not produced."; exit 1; }
+          test -f "$PLIST" || { echo "::error::Built Info.plist is missing."; exit 1; }
+
+          MICROPHONE=$(/usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$PLIST")
+          SPEECH=$(/usr/libexec/PlistBuddy -c 'Print :NSSpeechRecognitionUsageDescription' "$PLIST")
+          test -n "$MICROPHONE" || { echo "::error::Microphone usage description is empty."; exit 1; }
+          test -n "$SPEECH" || { echo "::error::Speech recognition usage description is empty."; exit 1; }
+
+          echo "Verified microphone permission text: $MICROPHONE"
+          echo "Verified speech-recognition permission text: $SPEECH"
+          grep -E 'SwiftCompile.*JarvisVoiceIntents|CompileSwift.*JarvisVoiceIntents' "$RUNNER_TEMP/JARVIS-xcodebuild.log" || {
+            echo "::error::Build log does not show JarvisVoiceIntents.swift compilation."
+            exit 1
+          }
 
       - name: Package simulator app
         run: |
           cd "$RUNNER_TEMP/JARVIS-DerivedData/Build/Products/Debug-iphonesimulator"
           /usr/bin/zip -r "$GITHUB_WORKSPACE/JARVIS-iOS-Simulator.zip" App.app
 
-      - name: Upload simulator build
+      - name: Upload simulator build, lockfile, and diagnostic log
         uses: actions/upload-artifact@v4
         with:
           name: JARVIS-iOS-Simulator
-          path: JARVIS-iOS-Simulator.zip
+          path: |
+            JARVIS-iOS-Simulator.zip
+            package-lock.json
+            ${{ runner.temp }}/JARVIS-xcodebuild.log
           if-no-files-found: error
           retention-days: 7

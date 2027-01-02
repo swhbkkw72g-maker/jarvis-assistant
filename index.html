@@ -125,11 +125,13 @@ function updateMissionReminders(){
 async function checkMissionSystems(){
  const ai=document.getElementById('mc-ai-value'),detail=document.getElementById('mc-ai-detail'),state=document.getElementById('mc-ai-state'),link=document.getElementById('mc-gemini-link');
  try{
-  const response=await fetch('/api/chat',{method:'GET',cache:'no-store'});
+  const apiBase=(window.JARVIS_API_BASE||'').replace(/\/$/,'');
+  if(!apiBase)throw new Error('Native backend URL is missing.');
+  const response=await fetch(apiBase+'/api/chat',{method:'GET',cache:'no-store'});
   const data=await response.json();
   const online=response.ok&&data.ok===true&&data.configured===true;
   if(ai)ai.textContent=online?'ONLINE':'UNAVAILABLE';
-  if(detail)detail.textContent=online?'Secure server endpoint and API configuration verified.':'Server endpoint or AI configuration needs attention.';
+  if(detail)detail.textContent=online?'Backend is reachable and an API key is configured. A live Gemini response has not yet been tested.':'Server endpoint or AI configuration needs attention.';
   if(link)link.textContent=online?'Connected':'Unavailable';
   if(state)state.innerHTML='<i class="dot"></i> '+(online?'AI SYSTEM ONLINE':'AI CONNECTION NEEDS ATTENTION');
  }catch(_){
