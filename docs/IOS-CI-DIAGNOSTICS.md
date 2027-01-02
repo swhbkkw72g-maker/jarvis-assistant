@@ -85,3 +85,27 @@ Runtime diagnosis requires explicit app telemetry and reproducible test cases. P
 - `package-lock.json` is absent from the feature branch. The workflow's temporary lockfile generation is a bootstrap workaround, not a reproducible committed dependency lock. A reviewed lockfile remains a required follow-up once npm registry resolution can be run and verified.
 - The pinned dependency versions and Node engine in `package.json` are internally aligned with the workflow's Node 24 setup. Static inspection does not prove install/build success; no npm or Capacitor step has run in the affected CI attempts.
 - The next successful runner acquisition must be used to validate the real dependency install and the build gates in order. Do not infer a dependency defect from the current pre-step cancellation.
+
+
+## 9 JARVIS end-to-end static audit (2027-01-02)
+
+### Confirmed native-runtime defect found and corrected
+
+- The chat submit path already posts to the configured `JARVIS_API_BASE`, but Mission Control's AI health check used a relative `fetch('/api/chat')` URL. In a Capacitor iOS WebView this resolves against the local app origin (`capacitor://localhost`), not the hosted Vercel backend, so Mission Control could falsely report the AI server as offline even while chat itself can reach the backend.
+- Corrected on `feature/ios-hands-free-activation` in commit `bf41400dec8516bdcabbed561239c3d43a732d0b`: the health check now uses the same configured HTTPS backend base as chat and explicitly reports a missing base URL.
+- Also clarified the status wording: a successful GET verifies endpoint reachability and presence of a configured key; it does not prove a live Gemini generation request succeeds.
+
+### Other findings / limits
+
+- Static HTML/JS reference check: 49 element IDs, no duplicate IDs, and no missing IDs among the audited `getElementById` / helper references.
+- The native asset builder copies `index.html`, `manifest.webmanifest`, and `icon.svg`; it does not copy `sw.js`. The web app's service-worker registration will therefore fail harmlessly in the native bundle (the rejection is caught), but native offline caching is not implemented.
+- Browser Web Speech recognition is feature-detected. The current Swift App Intent only opens the app; it does not implement native speech capture or a custom always-on wake word. Treat voice input on WKWebView as unverified until tested on a physical iPhone and implemented with a supported native path if unavailable.
+- Chat history, reminders, and workspace records are stored in browser localStorage per device; there is no cloud sync or cross-device memory yet. This is a product limitation, not an Xcode build blocker.
+- API CORS handling explicitly recognizes `capacitor://localhost` and `https://localhost`. This is consistent with the expected Capacitor iOS origins, but the real-device request/preflight still needs an integration test.
+- The missing committed `package-lock.json` remains a reproducibility risk. The temporary lockfile workaround lets CI proceed but can resolve newer transitive dependencies on later runs.
+
+### Build-cause conclusion
+
+- No confirmed source-level cause for the current iOS workflow cancellation has been found. The observed failed attempts stop before runner assignment and before the first step, so application code, npm, Capacitor, Ruby, and Xcode have not yet been exercised.
+- The Mission Control URL defect was a real iOS runtime issue, but it does not explain the runner-provisioning cancellation or prevent Xcode compilation.
+- Run #25 was created by the correction commit and is still queued at the time of this audit. The next decisive evidence is runner assignment followed by the first failing workflow step, if any.
