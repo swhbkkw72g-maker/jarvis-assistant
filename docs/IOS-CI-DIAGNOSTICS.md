@@ -69,3 +69,19 @@ For each candidate commit:
 GitHub Actions metadata can separate infrastructure failures from workflow-step and compile failures. It cannot diagnose runtime crashes in the installed JARVIS app.
 
 Runtime diagnosis requires explicit app telemetry and reproducible test cases. PostHog is connected as a ChatGPT integration, but that alone does not prove the JARVIS app sends events to a PostHog project. Do not claim runtime fault detection is active until the app SDK, project configuration, privacy controls, and test events are verified.
+
+
+## 7 Follow-up evidence (2027-01-02, latest run #23)
+
+- Latest run #23 (run ID `53289580316`, commit `fa32043f1705f87eaaf8f7a8c68d6498df3c622e`) again requested `xcode-27`.
+- Its job (ID `165030736709`) completed as `cancelled`; the Jobs API reports runner ID `0`, empty runner name, and an empty steps array. The job-log endpoint returns no runner log (BlobNotFound).
+- This is a third consecutive observed attempt on the same runner label with no workflow step execution. The runbook's infrastructure classification is therefore strengthened; it is not evidence of an app compilation failure.
+- The `xcode-27` label is a valid GitHub-hosted Xcode 27 image label, generally available since 2026-10-15, and the image is arm64-only. Do not rename it merely because jobs fail to acquire a runner.
+- Public reports from other repositories describe the same acquisition signature for `xcode-27` (runner ID 0, blank runner name, zero steps), including a case where an unchanged workflow later acquired a runner and succeeded. This supports transient hosted-runner capacity/acquisition as a plausible upstream explanation, but does not prove the cause for this repository.
+- Keep the workflow and source unchanged for now. A controlled retry is reasonable after checking GitHub Actions service health; if it repeats, retain the run/job IDs and escalate to GitHub Actions support with the no-runner metadata. Do not switch to a paid larger runner as a speculative fix.
+
+## 8 Updated dependency/build assessment
+
+- `package-lock.json` is absent from the feature branch. The workflow's temporary lockfile generation is a bootstrap workaround, not a reproducible committed dependency lock. A reviewed lockfile remains a required follow-up once npm registry resolution can be run and verified.
+- The pinned dependency versions and Node engine in `package.json` are internally aligned with the workflow's Node 24 setup. Static inspection does not prove install/build success; no npm or Capacitor step has run in the affected CI attempts.
+- The next successful runner acquisition must be used to validate the real dependency install and the build gates in order. Do not infer a dependency defect from the current pre-step cancellation.
